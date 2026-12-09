@@ -185,6 +185,90 @@ export interface GapAnalysisCorrection {
   carried_from_run_id: string | null;
 }
 
+// ---------------------------------------------------------------------------
+// Evidence that a procedure was carried out (MS-1116)
+// ---------------------------------------------------------------------------
+
+/** The status an item's evidence leaves it at, and how far it got. */
+export interface GapEvidenceOutcome {
+  status: GapItemStoredStatus;
+  needs_total: number;
+  needs_covered: number;
+  evidence_count: number;
+  usable_count: number;
+  self_declared_count: number;
+}
+
+export type EvidenceVerdict = "usable" | "needs_checking" | "not_evidence" | "self_declared";
+export type EvidenceCheckKey = "filled_in" | "dated" | "reviewer" | "matches";
+export type EvidenceSource = "sources" | "upload" | "suggested";
+
+export interface EvidenceNeed {
+  key: string;
+  title: string;
+  note: string | null;
+  covered: boolean;
+  /** The evidence ids that cover it. */
+  covered_by: string[];
+}
+
+export interface EvidenceCheck {
+  key: EvidenceCheckKey;
+  result: "yes" | "no" | "unclear";
+  note: string | null;
+}
+
+export interface AnalysisEvidence {
+  evidence_id: string;
+  kind: "file" | "note";
+  source: EvidenceSource | "note";
+  collection_id: string | null;
+  file_name: string | null;
+  note: string | null;
+  /** A note: where the original record is kept. */
+  record_location: string | null;
+  verdict: EvidenceVerdict;
+  checks: EvidenceCheck[];
+  /** The need keys it covers. */
+  covers: string[];
+  summary: string | null;
+  added_by_name: string | null;
+  created_at: string;
+  /** "changed": the file changed after it was rated; "gone": it was deleted. */
+  file_state: "current" | "changed" | "gone";
+}
+
+export interface EvidenceSuggestion {
+  collection_id: string;
+  file_name: string;
+  folder_path: string[];
+  /** Named like a record (log, minutes, form...). */
+  record_like: boolean;
+}
+
+export interface EvidencePage {
+  run_id: string;
+  item_id: number;
+  requirement_key: string;
+  code: string | null;
+  label: string;
+  /** The status in use: a correction, else what the evidence leaves it at, else the AI's. */
+  status: GapItemStoredStatus;
+  ai_status: GapItemStoredStatus;
+  /** A person's correction decides the status, whatever the evidence. */
+  corrected: boolean;
+  headline: string | null;
+  explain: string | null;
+  needs: EvidenceNeed[];
+  evidence: AnalysisEvidence[];
+  outcome: GapEvidenceOutcome | null;
+  suggestions: EvidenceSuggestion[];
+}
+
+export type EvidenceAddRequest =
+  | { kind: "file"; source: EvidenceSource; collection_id: string; file_name: string }
+  | { kind: "note"; note: string; record_location: string | null };
+
 export type GapNextStepAction = "upload_document" | "revise_document" | "add_evidence" | "decide_status";
 
 export interface GapAnalysisSearched {
@@ -214,6 +298,8 @@ export interface GapAnalysisItem {
   /** The AI's own status; `status` is the corrected one when a person corrected it. */
   ai_status?: GapItemStoredStatus | null;
   correction?: GapAnalysisCorrection | null;
+  /** What its evidence did to the status (MS-1116); null when it has none. */
+  evidence_outcome?: GapEvidenceOutcome | null;
   evidence?: string | null;
   source_citation?: string | null;
   recommendation?: string | null;

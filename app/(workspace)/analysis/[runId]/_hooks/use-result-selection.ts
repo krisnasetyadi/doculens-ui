@@ -11,9 +11,13 @@ import { firstItemKey, tabOf, type KeyedItem, type ResultTab } from "../_lib/res
  * tabs, or a corrected status moved it from To do to Done), the tab's first requirement is selected,
  * and an empty tab selects nothing.
  */
-export function useResultSelection(items: KeyedItem[], hasTodo: boolean) {
-  const [pickedKey, setPickedKey] = useState<string | null>(null);
-  const [pickedTab, setPickedTab] = useState<ResultTab | null>(null);
+export function useResultSelection(items: KeyedItem[], hasTodo: boolean, initialKey: string | null = null) {
+  // `initialKey`: the requirement to come back to (from the evidence page), in the tab it is in now.
+  const [pickedKey, setPickedKey] = useState<string | null>(initialKey);
+  const [pickedTab, setPickedTab] = useState<ResultTab | null>(() => {
+    const initial = items.find((entry) => entry.key === initialKey);
+    return initial ? tabOf(initial.item.status) : null;
+  });
   const [expanded, setExpanded] = useState<ReadonlySet<GapItemStatus>>(new Set());
 
   const tab: ResultTab = pickedTab ?? (hasTodo ? "todo" : "all");

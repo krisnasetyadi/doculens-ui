@@ -1,4 +1,5 @@
-import { mutationOptions, queryOptions } from "@tanstack/react-query";
+import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
+import type { EvidencePage } from "../type/gap-analysis.type";
 import { gapAnalysisApi } from "./gap-analysis.api";
 import { gapAnalysisKeys } from "./gap-analysis.keys";
 
@@ -15,6 +16,16 @@ export const gapAnalysisQueries = {
       queryFn: () => gapAnalysisApi.getRun(runId),
     }),
 
+  /** One item's evidence page (MS-1116). Not retried: opening it can ask the AI (what the
+   * requirement needs, a changed file checked again), so a failure is shown with Try again
+   * instead of paying for the same AI call three more times. */
+  evidence: (runId: string, itemId: number) =>
+    queryOptions({
+      queryKey: gapAnalysisKeys.evidence(runId, itemId),
+      queryFn: () => gapAnalysisApi.getEvidence({ runId, itemId }),
+      retry: false,
+    }),
+
   /** Rule sets a new check can reuse (MS-1114). */
   analyses: () =>
     queryOptions({
@@ -22,6 +33,13 @@ export const gapAnalysisQueries = {
       queryFn: gapAnalysisApi.listAnalyses,
     }),
 };
+
+/** Put the evidence page the server answered with in the cache, and refetch the run it belongs to
+ * (exact: not the evidence page itself, which is under the run's key). */
+function syncEvidence(client: QueryClient, runId: string, itemId: number, page: EvidencePage) {
+  client.setQueryData(gapAnalysisKeys.evidence(runId, itemId), page);
+  return client.invalidateQueries({ queryKey: gapAnalysisKeys.run(runId), exact: true });
+}
 
 export const gapAnalysisMutations = {
   /** A finished run is saved by the server, so the history list gains it, and its analysis can be reused. */
@@ -61,6 +79,23 @@ export const gapAnalysisMutations = {
     mutationOptions({
       mutationFn: gapAnalysisApi.undoCorrection,
       onSuccess: (run, { runId }, _onMutateResult, { client }) => client.setQueryData(gapAnalysisKeys.run(runId), run),
+      meta: { invalidates: [gapAnalysisKeys.runs()] },
+    }),
+
+  /** Adding or removing evidence (MS-1116) answers with the evidence page as it now reads, which
+   * replaces the cached one. The item's status may have changed, so its run and the history list's
+   * counts refetch. */
+  addEvidence: () =>
+    mutationOptions({
+      mutationFn: gapAnalysisApi.addEvidence,
+      onSuccess: (page, { runId, itemId }, _onMutateResult, { client }) => syncEvidence(client, runId, itemId, page),
+      meta: { invalidates: [gapAnalysisKeys.runs()] },
+    }),
+
+  removeEvidence: () =>
+    mutationOptions({
+      mutationFn: gapAnalysisApi.removeEvidence,
+      onSuccess: (page, { runId, itemId }, _onMutateResult, { client }) => syncEvidence(client, runId, itemId, page),
       meta: { invalidates: [gapAnalysisKeys.runs()] },
     }),
 

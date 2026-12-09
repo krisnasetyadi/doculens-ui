@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  canAddEvidence,
   canOpen,
   checkedItems,
   correctionNote,
+  evidenceHref,
+  evidenceNote,
   firstItemKey,
   groupItems,
   nextStepButton,
@@ -146,4 +149,26 @@ test("trend and search scope read as sentences", () => {
   assert.equal(searchedText({ folders: ["02 IT Infra"], document_count: 1 }), "02 IT Infra (1 document)");
   assert.equal(searchedText({ folders: ["a", "b"], document_count: 5 }), "2 folders (5 documents)");
   assert.equal(searchedText({ folders: [], document_count: 3 }), "3 documents");
+});
+
+test("proof is added on the evidence page when the item can have evidence (MS-1116)", () => {
+  const needsProof = item("a", "incomplete", { item_id: 7, next_step: { action: "add_evidence", explain: null } });
+  assert.deepEqual(
+    [nextStepButton(needsProof, { canAddEvidence: true }).kind, nextStepButton(needsProof, { canAddEvidence: true }).label],
+    ["evidence", "Add evidence"],
+  );
+  assert.equal(nextStepButton(needsProof).kind, "upload"); // a run without an analysis has nowhere to keep it
+  assert.equal(canAddEvidence(needsProof, "an-1"), true);
+  assert.equal(canAddEvidence(needsProof, null), false);
+  assert.equal(canAddEvidence(item("a", "incomplete", { item_id: null }), "an-1"), false);
+  assert.equal(evidenceHref("run 1", 7), "/analysis/run%201/evidence/7");
+});
+
+test("an item with evidence says how far it got, and what the AI said when the evidence changed it", () => {
+  const outcome = { status: "done", needs_total: 2, needs_covered: 2, evidence_count: 1, usable_count: 1, self_declared_count: 0 };
+  assert.equal(evidenceNote(item("a", "done", { ai_status: "missing", evidence_outcome: outcome })),
+    "Evidence: 2 of 2 needs covered · AI said Missing");
+  assert.equal(evidenceNote(item("a", "incomplete", { ai_status: "incomplete", evidence_outcome: { ...outcome, status: "incomplete", needs_covered: 1 } })),
+    "Evidence: 1 of 2 needs covered");
+  assert.equal(evidenceNote(item("a", "missing")), null);
 });

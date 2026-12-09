@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, FileSpreadsheet, FileText, FileType2, Loader2, MessageCircle, Presentation, Table2, X, type LucideIcon } from "lucide-react";
+import { Check, FileImage, FileSpreadsheet, FileText, FileType2, Loader2, MessageCircle, Presentation, Table2, X, type LucideIcon } from "lucide-react";
 import { uploadStageLabel, type UploadStage } from "@/services/upload-progress";
 import type { UploadStatus } from "../../_types/sources.type";
 import { IconTile } from "@/components/icon-tile";
@@ -13,6 +13,8 @@ const TYPE_VISUALS: Record<string, { icon: LucideIcon; background: string; color
   XLSX: { icon: FileSpreadsheet, background: "bg-emerald-50 dark:bg-[#17443d]", color: "text-emerald-600 dark:text-[#50d5a5]" },
   TXT: { icon: FileText, background: "bg-violet-50 dark:bg-[#342550]", color: "text-violet-700 dark:text-[#b69cff]" },
   PPTX: { icon: Presentation, background: "bg-orange-50 dark:bg-[#4a2a17]", color: "text-orange-700 dark:text-[#ffa36e]" },
+  PNG: { icon: FileImage, background: "bg-sky-50 dark:bg-[#173448]", color: "text-sky-700 dark:text-[#7cc8f2]" },
+  JPG: { icon: FileImage, background: "bg-sky-50 dark:bg-[#173448]", color: "text-sky-700 dark:text-[#7cc8f2]" },
   WhatsApp: { icon: MessageCircle, background: "bg-green-50 dark:bg-[#173c2b]", color: "text-green-600 dark:text-green-400" },
 };
 

@@ -1,6 +1,8 @@
 import RequestHandler from "@/services/request-handler";
 import { GAP_ANALYSIS_ENDPOINT } from "../endpoint";
 import type {
+  EvidenceAddRequest,
+  EvidencePage,
   GapAnalysisCorrectionRequest,
   GapAnalysisExportFormat,
   ReusableAnalysis,
@@ -17,6 +19,9 @@ const api = new RequestHandler(GAP_ANALYSIS_ENDPOINT.BASE);
 
 const correctionPath = (runId: string, itemId: number) =>
   `${encodeURIComponent(runId)}/${GAP_ANALYSIS_ENDPOINT.ITEMS}/${itemId}/${GAP_ANALYSIS_ENDPOINT.CORRECTION}`;
+
+const evidencePath = (runId: string, itemId: number) =>
+  `${encodeURIComponent(runId)}/${GAP_ANALYSIS_ENDPOINT.ITEMS}/${itemId}/${GAP_ANALYSIS_ENDPOINT.EVIDENCE}`;
 
 export const gapAnalysisApi = {
   run: (body: GapAnalysisRequest): Promise<GapAnalysisResponse> => api.store<GapAnalysisResponse>(body),
@@ -39,6 +44,18 @@ export const gapAnalysisApi = {
   /** Undo an item's correction; resolves with the whole run as it now reads. */
   undoCorrection: ({ runId, itemId }: { runId: string; itemId: number }): Promise<GapAnalysisResponse> =>
     api.delete<GapAnalysisResponse>(correctionPath(runId, itemId)),
+
+  /** What a requirement needs as proof, its evidence so far and files to add (MS-1116). */
+  getEvidence: ({ runId, itemId }: { runId: string; itemId: number }): Promise<EvidencePage> =>
+    api.find<EvidencePage>(evidencePath(runId, itemId)),
+
+  /** Attach a file (the AI rates it) or a self-declared note; resolves with the page as it now reads. */
+  addEvidence: ({ runId, itemId, body }: { runId: string; itemId: number; body: EvidenceAddRequest }): Promise<EvidencePage> =>
+    api.storeAt<EvidencePage>(evidencePath(runId, itemId), body),
+
+  /** Take a piece of evidence off the requirement; resolves with the page as it now reads. */
+  removeEvidence: ({ runId, itemId, evidenceId }: { runId: string; itemId: number; evidenceId: string }): Promise<EvidencePage> =>
+    api.delete<EvidencePage>(`${evidencePath(runId, itemId)}/${encodeURIComponent(evidenceId)}`),
 
   /** From "What do you want to check?": the rule file and folders the AI suggests (MS-1114). */
   suggestSetup: (goal: string): Promise<SetupSuggestion> =>

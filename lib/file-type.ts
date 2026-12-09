@@ -6,6 +6,9 @@ const FILE_TYPE_LABELS: Record<string, string> = {
   xlsx: "XLSX",
   txt: "TXT",
   pptx: "PPTX",
+  png: "PNG",
+  jpg: "JPG",
+  jpeg: "JPG",
 };
 
 /** Derive the file-type badge label (e.g. "CSV", "PDF") from a document's

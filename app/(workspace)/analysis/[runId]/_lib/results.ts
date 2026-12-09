@@ -151,27 +151,33 @@ export function pointerOpen(pointer: GapAnalysisPointer): PointerOpen {
   return { mode: "text", anchor: {} };
 }
 
-/** The detail panel's one primary button: open the place the AI points at, decide the status, or
- * go to Sources to upload. */
+/** The detail panel's one primary button: open the place the AI points at, decide the status, add
+ * evidence on the evidence page, or go to Sources to upload. */
 export type NextStepButton = { label: string; explain: string } & (
   | { kind: "open"; pointer: GapAnalysisPointer }
   | { kind: "decide" }
+  | { kind: "evidence" }
   | { kind: "upload" }
 );
 
 const NEXT_STEP_EXPLAIN: Record<GapNextStepAction, string> = {
   upload_document: "Write the document, then upload it to Sources. The AI checks it on the next run.",
-  add_evidence: "Upload the record that shows this was carried out.",
+  add_evidence: "Show the record that proves this was carried out: a log, signed form or minutes.",
   revise_document: "Open the document at the place the AI points to and add what is missing.",
   decide_status: "The AI could not settle this. Read what it found, then set the right status.",
 };
 
-/** Writing the missing part with AI and attaching proof arrive with MS-1117 and MS-1116. Until
- * then, revising opens the place the AI points at, and anything without such a place is an upload.
- * Every Needs your decision item is decided in the correction dialog (MS-1115), also one the AI
- * gave no answer for, which has no next step of its own. Where an item can't be corrected
- * (`canDecide: false`, it has no id), deciding opens the place the AI points at instead. */
-export function nextStepButton(item: GapAnalysisItem, { canDecide = true } = {}): NextStepButton | null {
+/** Writing the missing part with AI arrives with MS-1117. Until then, revising opens the place the
+ * AI points at, and anything without such a place is an upload. Proof is added on the evidence page
+ * (MS-1116); an item that can't have evidence (`canAddEvidence: false`, a run stored before analyses)
+ * is an upload instead. Every Needs your decision item is decided in the correction dialog
+ * (MS-1115), also one the AI gave no answer for, which has no next step of its own. Where an item
+ * can't be corrected (`canDecide: false`, it has no id), deciding opens the place the AI points at
+ * instead. */
+export function nextStepButton(
+  item: GapAnalysisItem,
+  { canDecide = true, canAddEvidence = false } = {},
+): NextStepButton | null {
   const deciding = item.status === "needs_decision" || item.next_step?.action === "decide_status";
   if (deciding && canDecide) {
     return { label: "Decide the status", explain: item.next_step?.explain || NEXT_STEP_EXPLAIN.decide_status, kind: "decide" };
@@ -183,7 +189,9 @@ export function nextStepButton(item: GapAnalysisItem, { canDecide = true } = {})
 
   if (action === "decide_status") return pointer ? { label: "Review in document", explain, kind: "open", pointer } : null;
   if (pointer && action === "revise_document") return { label: "Open in document", explain, kind: "open", pointer };
-  if (action === "add_evidence") return { label: "Upload evidence", explain, kind: "upload" };
+  if (action === "add_evidence") {
+    return canAddEvidence ? { label: "Add evidence", explain, kind: "evidence" } : { label: "Upload evidence", explain, kind: "upload" };
+  }
   return { label: "Upload document", explain, kind: "upload" };
 }
 
@@ -220,6 +228,32 @@ export function rememberedDirection(
   const section = correction.section?.trim() ? ` (${correction.section.trim()})` : "";
   const where = correction.kind === "missed_document" && correction.fileName ? ` Evidence: ${correction.fileName}${section}.` : "";
   return `${name}: ${reason}${where}`;
+}
+
+// ---------------------------------------------------------------------------
+// Evidence (MS-1116)
+// ---------------------------------------------------------------------------
+
+/** Evidence belongs to a requirement of an analysis: the item needs an id and a key, and the run an
+ * analysis (runs stored before MS-1112 have none). */
+export function canAddEvidence(item: GapAnalysisItem, analysisId: string | null | undefined): boolean {
+  return !!analysisId && item.item_id != null && !!item.requirement_key;
+}
+
+export function evidenceHref(runId: string, itemId: number): string {
+  return `/analysis/${encodeURIComponent(runId)}/evidence/${itemId}`;
+}
+
+/** "Evidence: 2 of 3 needs covered · AI said Missing", or null for an item without evidence. The
+ * AI's status is named only when the evidence changed it (a correction names it itself). */
+export function evidenceNote(item: GapAnalysisItem): string | null {
+  const outcome = item.evidence_outcome;
+  if (!outcome) return null;
+  const count = outcome.needs_total
+    ? `${outcome.needs_covered} of ${outcome.needs_total} need${outcome.needs_total === 1 ? "" : "s"} covered`
+    : `${outcome.evidence_count} attached`;
+  const raised = !item.correction && item.ai_status && outcome.status !== item.ai_status;
+  return `Evidence: ${count}${raised ? ` · AI said ${STATUS_LABEL[item.ai_status!]}` : ""}`;
 }
 
 /** "Searched 2 folders (5 documents)" for the run's own search scope. */
