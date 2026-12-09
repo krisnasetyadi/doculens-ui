@@ -8,6 +8,7 @@ import {
   CircleX,
   Flag,
   ListChecks,
+  Paperclip,
   MapPin,
   MapPinPlus,
   PencilLine,
@@ -22,7 +23,16 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { GapAnalysisFinding, GapAnalysisPointer, GapItemStatus } from "@/services/gap-analysis/type/gap-analysis.type";
 import { STATUS_META } from "../../_lib/runs";
-import { canOpen, correctionNote, nextStepButton, trendText, type KeyedItem } from "../_lib/results";
+import {
+  canAddEvidence,
+  canOpen,
+  correctionNote,
+  evidenceHref,
+  evidenceNote,
+  nextStepButton,
+  trendText,
+  type KeyedItem,
+} from "../_lib/results";
 import { useCorrection } from "../_hooks/use-correction";
 import { CorrectionDialog } from "./correction-dialog";
 
@@ -38,11 +48,14 @@ export function RequirementDetail({
   runId,
   runDocumentIds,
   canRemember,
+  analysisId,
   previousRunAt,
   onOpenPointer,
 }: {
   entry: KeyedItem;
   runId: string;
+  /** The analysis the run belongs to; evidence needs one (MS-1116). */
+  analysisId: string | null;
   /** The run's own documents, offered first when pointing at one the AI missed. */
   runDocumentIds: string[];
   /** Whether a correction can be remembered in the analysis's rule set. */
@@ -60,6 +73,7 @@ export function RequirementDetail({
   const correction = useCorrection(runId, focusHeading);
   const itemId = item.item_id ?? null;
   const correct = itemId === null ? null : () => setCorrecting(true);
+  const evidencePage = itemId !== null && canAddEvidence(item, analysisId) ? evidenceHref(runId, itemId) : null;
 
   return (
     <Card className="min-w-0 flex-[1.3_1_460px] gap-5 px-6 py-6">
@@ -69,17 +83,28 @@ export function RequirementDetail({
         previousRunAt={previousRunAt}
         onUndo={itemId === null ? null : () => correction.undo(itemId, item.correction?.direction ?? null)}
         undoing={itemId !== null && correction.undoingItemId === itemId}
+        evidencePage={evidencePage}
       />
       <WhatIsMissing item={item} />
-      <NextStep item={item} onOpenPointer={onOpenPointer} onDecide={correct} />
+      <NextStep item={item} onOpenPointer={onOpenPointer} onDecide={correct} evidencePage={evidencePage} />
       <WhatTheAiFound findings={item.findings} onOpenPointer={onOpenPointer} />
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-        <Button asChild variant="outline" size="sm">
-          <Link href={SOURCES_HREF}>
-            <Upload aria-hidden="true" className="size-4" />
-            Upload new version
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href={SOURCES_HREF}>
+              <Upload aria-hidden="true" className="size-4" />
+              Upload new version
+            </Link>
+          </Button>
+          {evidencePage && item.next_step?.action !== "add_evidence" && item.status !== "not_applicable" && (
+            <Button asChild variant="outline" size="sm">
+              <Link href={evidencePage}>
+                <Paperclip aria-hidden="true" className="size-4" />
+                {item.evidence_outcome ? "View evidence" : "Add evidence"}
+              </Link>
+            </Button>
+          )}
+        </div>
         {correct && (
           <Button variant="outline" size="sm" onClick={correct} icon={<Flag className="size-4" />}>
             AI got this wrong?
@@ -115,17 +140,20 @@ function DetailHeader({
   previousRunAt,
   onUndo,
   undoing,
+  evidencePage,
 }: {
   item: Item;
   headingRef: RefObject<HTMLHeadingElement | null>;
   previousRunAt: string | null;
   onUndo: (() => void) | null;
   undoing: boolean;
+  evidencePage: string | null;
 }) {
   const meta = STATUS_META[item.status];
   const trend = trendText(item.trend, previousRunAt);
   const trendStyle = item.trend ? TREND_STYLE[item.trend] : null;
   const corrected = correctionNote(item);
+  const evidence = evidenceNote(item);
   return (
     <header className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
@@ -160,6 +188,18 @@ function DetailHeader({
           )}
         </p>
       )}
+      {evidence && (
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">
+          <Paperclip aria-hidden="true" className="size-4" />
+          {evidencePage ? (
+            <Link href={evidencePage} className="font-semibold text-foreground underline-offset-2 hover:underline">
+              {evidence}
+            </Link>
+          ) : (
+            evidence
+          )}
+        </p>
+      )}
     </header>
   );
 }
@@ -186,12 +226,14 @@ function NextStep({
   item,
   onOpenPointer,
   onDecide,
+  evidencePage,
 }: {
   item: Item;
   onOpenPointer: (pointer: GapAnalysisPointer) => void;
   onDecide: (() => void) | null;
+  evidencePage: string | null;
 }) {
-  const step = nextStepButton(item, { canDecide: !!onDecide });
+  const step = nextStepButton(item, { canDecide: !!onDecide, canAddEvidence: !!evidencePage });
   if (!step) return null;
   return (
     <section className="flex flex-col gap-2">
@@ -205,6 +247,14 @@ function NextStep({
         {step.kind === "decide" && onDecide && (
           <Button onClick={onDecide} icon={<ListChecks className="size-4" />}>
             {step.label}
+          </Button>
+        )}
+        {step.kind === "evidence" && evidencePage && (
+          <Button asChild>
+            <Link href={evidencePage}>
+              <Paperclip aria-hidden="true" className="size-4" />
+              {step.label}
+            </Link>
           </Button>
         )}
         {step.kind === "upload" && (

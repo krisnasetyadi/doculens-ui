@@ -7,7 +7,7 @@ import { filesApi } from "@/services/files/handler/files.api";
  * nothing to show for it: a tab pointed at a CSV goes blank (Chrome routes
  * text/csv to the download manager, it does not render it) and there is no
  * built-in renderer for the Office formats at all. */
-const INLINE_VIEWABLE_EXTS = new Set(["pdf", "txt"]);
+const INLINE_VIEWABLE_EXTS = new Set(["pdf", "txt", "png", "jpg", "jpeg"]);
 
 export function canPreviewInBrowser(fileName?: string): boolean {
   const ext = fileName?.split(".").pop()?.toLowerCase();

@@ -720,7 +720,7 @@ export function FilesTab({
           ref={filesInputRef}
           type="file"
           multiple
-          accept=".pdf,.doc,.docx,.csv,.xlsx,.txt,.pptx"
+          accept=".pdf,.doc,.docx,.csv,.xlsx,.txt,.pptx,.png,.jpg,.jpeg"
           className="hidden"
           onChange={(e) => handleFilesUpload(e.target.files, currentFolderId)}
         />

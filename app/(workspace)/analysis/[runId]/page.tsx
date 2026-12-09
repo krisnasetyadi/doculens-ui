@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileSearch, RotateCw, TriangleAlert } from "lucide-react";
 import { isMissingError } from "@/services/api-error";
@@ -82,7 +82,8 @@ export default function AnalysisResultPage() {
 function Result({ result }: { result: GapAnalysisResponse }) {
   const { run } = result;
   const items = useMemo(() => checkedItems(result.items), [result.items]);
-  const selection = useResultSelection(items, todoCount(result.summary) > 0);
+  // ?item=<requirement key>: the requirement to show, e.g. on coming back from its evidence page.
+  const selection = useResultSelection(items, todoCount(result.summary) > 0, useSearchParams().get("item"));
   const openPointer = usePointerOpener();
   const continueInDrawer = useAnalysisRunStore((s) => s.continueInDrawer);
   const openNewAnalysis = useAnalysisRunStore((s) => s.setDrawerOpen);
@@ -142,6 +143,7 @@ function Result({ result }: { result: GapAnalysisResponse }) {
               runId={run.run_id}
               runDocumentIds={run.target_collection_ids}
               canRemember={!!run.analysis_id}
+              analysisId={run.analysis_id ?? null}
               previousRunAt={run.previous_run_at ? formatDate(run.previous_run_at) : null}
               onOpenPointer={openPointer.open}
             />
