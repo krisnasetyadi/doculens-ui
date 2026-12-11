@@ -1,5 +1,5 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
-import type { EvidencePage } from "../type/gap-analysis.type";
+import type { EvidencePage, RevisionPage } from "../type/gap-analysis.type";
 import { gapAnalysisApi } from "./gap-analysis.api";
 import { gapAnalysisKeys } from "./gap-analysis.keys";
 
@@ -26,6 +26,15 @@ export const gapAnalysisQueries = {
       retry: false,
     }),
 
+  /** One item's "Complete with AI" page (MS-1117). Not retried, like the evidence page: opening it
+   * can ask the AI to write the suggestions. */
+  revision: (runId: string, itemId: number) =>
+    queryOptions({
+      queryKey: gapAnalysisKeys.revision(runId, itemId),
+      queryFn: () => gapAnalysisApi.getRevision({ runId, itemId }),
+      retry: false,
+    }),
+
   /** Rule sets a new check can reuse (MS-1114). */
   analyses: () =>
     queryOptions({
@@ -39,6 +48,10 @@ export const gapAnalysisQueries = {
 function syncEvidence(client: QueryClient, runId: string, itemId: number, page: EvidencePage) {
   client.setQueryData(gapAnalysisKeys.evidence(runId, itemId), page);
   return client.invalidateQueries({ queryKey: gapAnalysisKeys.run(runId), exact: true });
+}
+
+function syncRevision(client: QueryClient, runId: string, itemId: number, page: RevisionPage) {
+  client.setQueryData(gapAnalysisKeys.revision(runId, itemId), page);
 }
 
 export const gapAnalysisMutations = {
@@ -97,6 +110,31 @@ export const gapAnalysisMutations = {
       mutationFn: gapAnalysisApi.removeEvidence,
       onSuccess: (page, { runId, itemId }, _onMutateResult, { client }) => syncEvidence(client, runId, itemId, page),
       meta: { invalidates: [gapAnalysisKeys.runs()] },
+    }),
+
+  /** A choice on a suggestion (MS-1117) answers with the page as it now reads, which replaces the
+   * cached one. The item's status does not change, so the run is left alone. */
+  chooseOnSuggestion: () =>
+    mutationOptions({
+      mutationFn: gapAnalysisApi.chooseOnSuggestion,
+      onSuccess: (page, { runId, itemId }, _onMutateResult, { client }) => syncRevision(client, runId, itemId, page),
+    }),
+
+  restartRevision: () =>
+    mutationOptions({
+      mutationFn: gapAnalysisApi.restartRevision,
+      onSuccess: (page, { runId, itemId }, _onMutateResult, { client }) => syncRevision(client, runId, itemId, page),
+    }),
+
+  /** The download marks the item "<name> is revising", shown on this page and on the run. */
+  downloadRevision: () =>
+    mutationOptions({
+      mutationFn: gapAnalysisApi.downloadRevision,
+      onSuccess: (_blob, { runId, itemId }, _onMutateResult, { client }) =>
+        Promise.all([
+          client.invalidateQueries({ queryKey: gapAnalysisKeys.revision(runId, itemId) }),
+          client.invalidateQueries({ queryKey: gapAnalysisKeys.run(runId), exact: true }),
+        ]),
     }),
 
   /** Downloads the report; nothing cached changes. */

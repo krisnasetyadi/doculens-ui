@@ -151,9 +151,10 @@ export function pointerOpen(pointer: GapAnalysisPointer): PointerOpen {
   return { mode: "text", anchor: {} };
 }
 
-/** The detail panel's one primary button: open the place the AI points at, decide the status, add
- * evidence on the evidence page, or go to Sources to upload. */
+/** The detail panel's one primary button: complete the document with AI, open the place the AI
+ * points at, decide the status, add evidence on the evidence page, or go to Sources to upload. */
 export type NextStepButton = { label: string; explain: string } & (
+  | { kind: "complete"; pointer: GapAnalysisPointer | null }
   | { kind: "open"; pointer: GapAnalysisPointer }
   | { kind: "decide" }
   | { kind: "evidence" }
@@ -167,8 +168,12 @@ const NEXT_STEP_EXPLAIN: Record<GapNextStepAction, string> = {
   decide_status: "The AI could not settle this. Read what it found, then set the right status.",
 };
 
-/** Writing the missing part with AI arrives with MS-1117. Until then, revising opens the place the
- * AI points at, and anything without such a place is an upload. Proof is added on the evidence page
+const COMPLETE_EXPLAIN =
+  "The AI suggests what to add to the document, one step at a time. You choose what goes in, then download it to Word with the changes tracked.";
+
+/** An Incomplete item whose document is a .docx is completed with AI (MS-1117): the button opens the
+ * suggestions, and the place the AI points at stays one click away. Other revising (a PDF, a .doc)
+ * opens that place, and anything without such a place is an upload. Proof is added on the evidence page
  * (MS-1116); an item that can't have evidence (`canAddEvidence: false`, a run stored before analyses)
  * is an upload instead. Every Needs your decision item is decided in the correction dialog
  * (MS-1115), also one the AI gave no answer for, which has no next step of its own. Where an item
@@ -176,11 +181,15 @@ const NEXT_STEP_EXPLAIN: Record<GapNextStepAction, string> = {
  * instead. */
 export function nextStepButton(
   item: GapAnalysisItem,
-  { canDecide = true, canAddEvidence = false } = {},
+  { canDecide = true, canAddEvidence = false, canComplete = false } = {},
 ): NextStepButton | null {
   const deciding = item.status === "needs_decision" || item.next_step?.action === "decide_status";
   if (deciding && canDecide) {
     return { label: "Decide the status", explain: item.next_step?.explain || NEXT_STEP_EXPLAIN.decide_status, kind: "decide" };
+  }
+  if (canComplete && item.can_complete && item.status === "incomplete") {
+    const pointer = item.findings.map((f) => f.location).find(canOpen) ?? null;
+    return { label: "Complete with AI", explain: COMPLETE_EXPLAIN, kind: "complete", pointer };
   }
   if (!item.next_step) return null;
   const { action } = item.next_step;
@@ -254,6 +263,25 @@ export function evidenceNote(item: GapAnalysisItem): string | null {
     : `${outcome.evidence_count} attached`;
   const raised = !item.correction && item.ai_status && outcome.status !== item.ai_status;
   return `Evidence: ${count}${raised ? ` · AI said ${STATUS_LABEL[item.ai_status!]}` : ""}`;
+}
+
+// ---------------------------------------------------------------------------
+// Complete with AI (MS-1117)
+// ---------------------------------------------------------------------------
+
+export function completeHref(runId: string, itemId: number): string {
+  return `/analysis/${encodeURIComponent(runId)}/complete/${itemId}`;
+}
+
+/** "Dewi is revising · downloaded 10 Dec 2026", while the document has not changed since. */
+export function revisingNote(item: Pick<GapAnalysisItem, "revising">): string | null {
+  const mark = item.revising;
+  if (!mark) return null;
+  const when = new Date(mark.downloaded_at);
+  const date = Number.isNaN(when.getTime())
+    ? null
+    : when.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  return `${mark.by_name || "Someone"} is revising${date ? ` · downloaded ${date}` : ""}`;
 }
 
 /** "Searched 2 folders (5 documents)" for the run's own search scope. */

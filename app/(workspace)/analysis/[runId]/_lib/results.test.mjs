@@ -4,6 +4,7 @@ import {
   canAddEvidence,
   canOpen,
   checkedItems,
+  completeHref,
   correctionNote,
   evidenceHref,
   evidenceNote,
@@ -13,6 +14,7 @@ import {
   pointerOpen,
   pointerPlace,
   rememberedDirection,
+  revisingNote,
   searchedText,
   tabCounts,
   todoCount,
@@ -171,4 +173,21 @@ test("an item with evidence says how far it got, and what the AI said when the e
   assert.equal(evidenceNote(item("a", "incomplete", { ai_status: "incomplete", evidence_outcome: { ...outcome, status: "incomplete", needs_covered: 1 } })),
     "Evidence: 1 of 2 needs covered");
   assert.equal(evidenceNote(item("a", "missing")), null);
+});
+
+test("an Incomplete item with a .docx is completed with AI, its place one click away (MS-1117)", () => {
+  const docx = pointer("Backup procedure.docx", { kind: "docx", paragraph: 4 });
+  const incomplete = item("a", "incomplete", { findings: [finding(docx)], next_step: revise, can_complete: true });
+  const step = nextStepButton(incomplete, { canComplete: true });
+  assert.deepEqual([step.kind, step.label, step.pointer.file_name], ["complete", "Complete with AI", "Backup procedure.docx"]);
+  assert.equal(nextStepButton(incomplete).kind, "open"); // a run without an analysis has nowhere to keep the choices
+  assert.equal(nextStepButton({ ...incomplete, can_complete: false }, { canComplete: true }).label, "Open in document");
+  assert.equal(nextStepButton({ ...incomplete, status: "missing" }, { canComplete: true }).kind, "open");
+  assert.equal(completeHref("run 1", 7), "/analysis/run%201/complete/7");
+});
+
+test("someone revising the document is named until it changes", () => {
+  assert.equal(revisingNote({ revising: { by_name: "Dewi", downloaded_at: "2026-12-10T03:00:00Z" } }), "Dewi is revising · downloaded 10 Dec 2026");
+  assert.equal(revisingNote({ revising: { by_name: null, downloaded_at: "not a date" } }), "Someone is revising");
+  assert.equal(revisingNote({ revising: null }), null);
 });
