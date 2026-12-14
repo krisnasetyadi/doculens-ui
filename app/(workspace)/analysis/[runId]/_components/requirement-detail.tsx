@@ -13,6 +13,7 @@ import {
   MapPinPlus,
   PencilLine,
   Search,
+  Sparkles,
   TrendingDown,
   TrendingUp,
   Upload,
@@ -26,10 +27,12 @@ import { STATUS_META } from "../../_lib/runs";
 import {
   canAddEvidence,
   canOpen,
+  completeHref,
   correctionNote,
   evidenceHref,
   evidenceNote,
   nextStepButton,
+  revisingNote,
   trendText,
   type KeyedItem,
 } from "../_lib/results";
@@ -74,10 +77,13 @@ export function RequirementDetail({
   const itemId = item.item_id ?? null;
   const correct = itemId === null ? null : () => setCorrecting(true);
   const evidencePage = itemId !== null && canAddEvidence(item, analysisId) ? evidenceHref(runId, itemId) : null;
+  // Suggestions are kept per requirement of the analysis, like evidence (MS-1117).
+  const completePage = itemId !== null && canAddEvidence(item, analysisId) && item.can_complete ? completeHref(runId, itemId) : null;
 
   return (
     <Card className="min-w-0 flex-[1.3_1_460px] gap-5 px-6 py-6">
       <DetailHeader
+        completePage={completePage}
         item={item}
         headingRef={headingRef}
         previousRunAt={previousRunAt}
@@ -86,7 +92,13 @@ export function RequirementDetail({
         evidencePage={evidencePage}
       />
       <WhatIsMissing item={item} />
-      <NextStep item={item} onOpenPointer={onOpenPointer} onDecide={correct} evidencePage={evidencePage} />
+      <NextStep
+        item={item}
+        onOpenPointer={onOpenPointer}
+        onDecide={correct}
+        evidencePage={evidencePage}
+        completePage={completePage}
+      />
       <WhatTheAiFound findings={item.findings} onOpenPointer={onOpenPointer} />
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
         <div className="flex flex-wrap gap-2">
@@ -141,6 +153,7 @@ function DetailHeader({
   onUndo,
   undoing,
   evidencePage,
+  completePage,
 }: {
   item: Item;
   headingRef: RefObject<HTMLHeadingElement | null>;
@@ -148,12 +161,14 @@ function DetailHeader({
   onUndo: (() => void) | null;
   undoing: boolean;
   evidencePage: string | null;
+  completePage: string | null;
 }) {
   const meta = STATUS_META[item.status];
   const trend = trendText(item.trend, previousRunAt);
   const trendStyle = item.trend ? TREND_STYLE[item.trend] : null;
   const corrected = correctionNote(item);
   const evidence = evidenceNote(item);
+  const revising = revisingNote(item);
   return (
     <header className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
@@ -200,6 +215,18 @@ function DetailHeader({
           )}
         </p>
       )}
+      {revising && (
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">
+          <Sparkles aria-hidden="true" className="size-4" />
+          {completePage ? (
+            <Link href={completePage} className="font-semibold text-foreground underline-offset-2 hover:underline">
+              {revising}
+            </Link>
+          ) : (
+            revising
+          )}
+        </p>
+      )}
     </header>
   );
 }
@@ -227,18 +254,35 @@ function NextStep({
   onOpenPointer,
   onDecide,
   evidencePage,
+  completePage,
 }: {
   item: Item;
   onOpenPointer: (pointer: GapAnalysisPointer) => void;
   onDecide: (() => void) | null;
   evidencePage: string | null;
+  completePage: string | null;
 }) {
-  const step = nextStepButton(item, { canDecide: !!onDecide, canAddEvidence: !!evidencePage });
+  const step = nextStepButton(item, { canDecide: !!onDecide, canAddEvidence: !!evidencePage, canComplete: !!completePage });
   if (!step) return null;
   return (
     <section className="flex flex-col gap-2">
       <h3 className={`${SECTION_LABEL} text-muted-foreground`}>Next step</h3>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {step.kind === "complete" && completePage && (
+          <>
+            <Button asChild>
+              <Link href={completePage}>
+                <Sparkles aria-hidden="true" className="size-4" />
+                {step.label}
+              </Link>
+            </Button>
+            {step.pointer && (
+              <Button variant="outline" onClick={() => onOpenPointer(step.pointer!)} icon={<MapPin className="size-4" />}>
+                Open in document
+              </Button>
+            )}
+          </>
+        )}
         {step.kind === "open" && (
           <Button onClick={() => onOpenPointer(step.pointer)} icon={<MapPin className="size-4" />}>
             {step.label}

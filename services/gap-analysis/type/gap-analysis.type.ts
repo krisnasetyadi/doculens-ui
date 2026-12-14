@@ -269,6 +269,72 @@ export type EvidenceAddRequest =
   | { kind: "file"; source: EvidenceSource; collection_id: string; file_name: string }
   | { kind: "note"; note: string; record_location: string | null };
 
+// ---------------------------------------------------------------------------
+// Complete with AI (MS-1117)
+// ---------------------------------------------------------------------------
+
+export type RevisionKind = "new_section" | "add_sentence" | "replace_sentence";
+export type RevisionDecision = "use" | "skip";
+
+/** One change the AI proposes to the item's Word document, with what the user chose. */
+export interface RevisionSuggestion {
+  id: string;
+  kind: RevisionKind;
+  /** False: a helpful extra the requirement does not need. */
+  required: boolean;
+  title: string;
+  why: string | null;
+  /** new_section: its heading. */
+  heading: string | null;
+  /** replace_sentence: the sentence it replaces. */
+  old: string | null;
+  /** The AI's text; "{{answer}}" marks the blank its question fills. */
+  text: string;
+  /** What goes into the document now: the answer filled in, or the user's edited text. */
+  final_text: string;
+  source: { label: string; file_name: string; collection_id: string | null; page: number | string | null } | null;
+  /** The one fact the AI does not have, with answers found in other documents. */
+  question: { text: string; options: string[] } | null;
+  answer: string | null;
+  edited_text: string | null;
+  edited_by_name: string | null;
+  decision: RevisionDecision | null;
+  /** False while its question is unanswered. */
+  can_use: boolean;
+  preview: {
+    context_heading: string | null;
+    context_text: string | null;
+    anchor_is_heading: boolean;
+    /** A new section: the heading after it, and its new typed number. */
+    next_heading: { text: string; becomes: string | null } | null;
+  };
+}
+
+/** "<name> is revising · downloaded <date>", until the document changes. */
+export interface RevisionMark {
+  by_name: string | null;
+  downloaded_at: string;
+}
+
+export interface RevisionPage {
+  run_id: string;
+  item_id: number;
+  requirement_key: string;
+  code: string | null;
+  label: string;
+  status: GapItemStoredStatus;
+  /** What is missing, from the check. */
+  headline: string | null;
+  collection_id: string;
+  file_name: string;
+  suggestions: RevisionSuggestion[];
+  /** Every suggestion used or skipped. */
+  finished: boolean;
+  revising: RevisionMark | null;
+}
+
+export type RevisionChoiceRequest = { action: "answer" | "edit"; value: string } | { action: "use" | "skip" };
+
 export type GapNextStepAction = "upload_document" | "revise_document" | "add_evidence" | "decide_status";
 
 export interface GapAnalysisSearched {
@@ -300,6 +366,10 @@ export interface GapAnalysisItem {
   correction?: GapAnalysisCorrection | null;
   /** What its evidence did to the status (MS-1116); null when it has none. */
   evidence_outcome?: GapEvidenceOutcome | null;
+  /** "Complete with AI" is offered: Incomplete, and its document is a .docx (MS-1117). */
+  can_complete?: boolean;
+  /** Someone downloaded the AI's draft of its document, which has not changed since. */
+  revising?: RevisionMark | null;
   evidence?: string | null;
   source_citation?: string | null;
   recommendation?: string | null;

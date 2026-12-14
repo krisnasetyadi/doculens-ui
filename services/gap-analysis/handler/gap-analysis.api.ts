@@ -6,6 +6,8 @@ import type {
   GapAnalysisCorrectionRequest,
   GapAnalysisExportFormat,
   ReusableAnalysis,
+  RevisionChoiceRequest,
+  RevisionPage,
   SetupDraft,
   SetupDraftRequest,
   SetupSuggestion,
@@ -22,6 +24,9 @@ const correctionPath = (runId: string, itemId: number) =>
 
 const evidencePath = (runId: string, itemId: number) =>
   `${encodeURIComponent(runId)}/${GAP_ANALYSIS_ENDPOINT.ITEMS}/${itemId}/${GAP_ANALYSIS_ENDPOINT.EVIDENCE}`;
+
+const revisionPath = (runId: string, itemId: number) =>
+  `${encodeURIComponent(runId)}/${GAP_ANALYSIS_ENDPOINT.ITEMS}/${itemId}/${GAP_ANALYSIS_ENDPOINT.REVISION}`;
 
 export const gapAnalysisApi = {
   run: (body: GapAnalysisRequest): Promise<GapAnalysisResponse> => api.store<GapAnalysisResponse>(body),
@@ -56,6 +61,33 @@ export const gapAnalysisApi = {
   /** Take a piece of evidence off the requirement; resolves with the page as it now reads. */
   removeEvidence: ({ runId, itemId, evidenceId }: { runId: string; itemId: number; evidenceId: string }): Promise<EvidencePage> =>
     api.delete<EvidencePage>(`${evidencePath(runId, itemId)}/${encodeURIComponent(evidenceId)}`),
+
+  /** The AI's suggestions to complete the item's Word document, one step each (MS-1117). Opening it
+   * the first time, or after the file changed, asks the AI to write them. */
+  getRevision: ({ runId, itemId }: { runId: string; itemId: number }): Promise<RevisionPage> =>
+    api.find<RevisionPage>(revisionPath(runId, itemId)),
+
+  /** Answer a suggestion's question, edit its text, use or skip it; resolves with the page as it now reads. */
+  chooseOnSuggestion: ({
+    runId,
+    itemId,
+    suggestionId,
+    body,
+  }: {
+    runId: string;
+    itemId: number;
+    suggestionId: string;
+    body: RevisionChoiceRequest;
+  }): Promise<RevisionPage> =>
+    api.update<RevisionPage>(`${revisionPath(runId, itemId)}/suggestions/${encodeURIComponent(suggestionId)}`, body),
+
+  /** "Review the suggestions again": every choice cleared, answers and edits kept. */
+  restartRevision: ({ runId, itemId }: { runId: string; itemId: number }): Promise<RevisionPage> =>
+    api.storeAt<RevisionPage>(`${revisionPath(runId, itemId)}/restart`, {}),
+
+  /** The original document with the used suggestions as tracked changes, for the caller to save. */
+  downloadRevision: ({ runId, itemId }: { runId: string; itemId: number }): Promise<Blob> =>
+    api.findBlob(`${revisionPath(runId, itemId)}/download`),
 
   /** From "What do you want to check?": the rule file and folders the AI suggests (MS-1114). */
   suggestSetup: (goal: string): Promise<SetupSuggestion> =>
