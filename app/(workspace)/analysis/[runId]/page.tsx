@@ -18,6 +18,7 @@ import { useAnalysisRunStore } from "@/stores/analysis-run-store";
 import { canOpen, checkedItems, pointerOpen, todoCount } from "./_lib/results";
 import { useResultSelection } from "./_hooks/use-result-selection";
 import { ResultHeader } from "./_components/result-header";
+import { RecheckBanner } from "./_components/recheck-banner";
 import { ResultsSummary } from "./_components/results-summary";
 import { ResultsTip } from "./_components/results-tip";
 import { RequirementList } from "./_components/requirement-list";
@@ -82,8 +83,10 @@ export default function AnalysisResultPage() {
 function Result({ result }: { result: GapAnalysisResponse }) {
   const { run } = result;
   const items = useMemo(() => checkedItems(result.items), [result.items]);
-  // ?item=<requirement key>: the requirement to show, e.g. on coming back from its evidence page.
-  const selection = useResultSelection(items, todoCount(result.summary) > 0, useSearchParams().get("item"));
+  // ?item=<requirement key>: the requirement to show, e.g. on coming back from its evidence page; a run
+  // made by uploading a new version (MS-1118) opens on the first requirement it checked again.
+  const initialKey = useSearchParams().get("item") ?? run.recheck?.rechecked[0]?.requirement_key ?? null;
+  const selection = useResultSelection(items, todoCount(result.summary) > 0, initialKey);
   const openPointer = usePointerOpener();
   const continueInDrawer = useAnalysisRunStore((s) => s.continueInDrawer);
   const openNewAnalysis = useAnalysisRunStore((s) => s.setDrawerOpen);
@@ -105,6 +108,7 @@ function Result({ result }: { result: GapAnalysisResponse }) {
   return (
     <>
       <ResultHeader run={run} />
+      {run.recheck && <RecheckBanner recheck={run.recheck} onSelect={selection.showRequirement} />}
       <ResultsSummary
         summary={result.summary}
         notChecked={result.not_checked}

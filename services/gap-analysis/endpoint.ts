@@ -8,6 +8,7 @@ export const GAP_ANALYSIS_ENDPOINT = {
   CORRECTION: "correction",
   EVIDENCE: "evidence",
   REVISION: "revision",
+  NEW_VERSION: "new-version",
   SETUP_SUGGEST: "setup/suggest",
   SETUP_DRAFT: "setup/draft",
   ANALYSES: "analyses",

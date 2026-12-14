@@ -64,6 +64,8 @@ export interface SourceFile {
   folderId?: string;
   /** Flagged as a reference framework, offered as the gap analysis reference (MS-848). PDF kind only. */
   referenceFramework?: boolean;
+  /** The file name of the new version that replaced it in an analysis (MS-1118). PDF kind only. */
+  replacedBy?: string | null;
 }
 
 export interface SourcesPanelProps {

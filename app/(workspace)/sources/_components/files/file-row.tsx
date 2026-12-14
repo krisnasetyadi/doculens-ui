@@ -212,6 +212,14 @@ export function FileRow({
                 </span>
               </>
             )}
+            {file.status === "success" && file.replacedBy && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="min-w-0 truncate" title={`Replaced by ${file.replacedBy}`}>
+                  Replaced by {file.replacedBy}
+                </span>
+              </>
+            )}
             {file.status === "success" && file.linkedItems && file.linkedItems.length > 0 && (
               <>
                 <span aria-hidden="true">·</span>

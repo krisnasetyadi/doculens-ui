@@ -12,6 +12,7 @@ import {
   MapPin,
   MapPinPlus,
   PencilLine,
+  PenLine,
   Search,
   Sparkles,
   TrendingDown,
@@ -31,8 +32,10 @@ import {
   correctionNote,
   evidenceHref,
   evidenceNote,
+  newVersionHref,
   nextStepButton,
   revisingNote,
+  signOffNote,
   trendText,
   type KeyedItem,
 } from "../_lib/results";
@@ -79,6 +82,8 @@ export function RequirementDetail({
   const evidencePage = itemId !== null && canAddEvidence(item, analysisId) ? evidenceHref(runId, itemId) : null;
   // Suggestions are kept per requirement of the analysis, like evidence (MS-1117).
   const completePage = itemId !== null && canAddEvidence(item, analysisId) && item.can_complete ? completeHref(runId, itemId) : null;
+  // A new version is uploaded to the item's analysis (MS-1118); a run stored before analyses goes to Sources.
+  const uploadPage = itemId !== null && canAddEvidence(item, analysisId) ? newVersionHref(runId, itemId) : SOURCES_HREF;
 
   return (
     <Card className="min-w-0 flex-[1.3_1_460px] gap-5 px-6 py-6">
@@ -98,16 +103,19 @@ export function RequirementDetail({
         onDecide={correct}
         evidencePage={evidencePage}
         completePage={completePage}
+        uploadPage={uploadPage}
       />
       <WhatTheAiFound findings={item.findings} onOpenPointer={onOpenPointer} />
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
         <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href={SOURCES_HREF}>
-              <Upload aria-hidden="true" className="size-4" />
-              Upload new version
-            </Link>
-          </Button>
+          {item.status !== "missing" && (
+            <Button asChild variant="outline" size="sm">
+              <Link href={uploadPage}>
+                <Upload aria-hidden="true" className="size-4" />
+                Upload new version
+              </Link>
+            </Button>
+          )}
           {evidencePage && item.next_step?.action !== "add_evidence" && item.status !== "not_applicable" && (
             <Button asChild variant="outline" size="sm">
               <Link href={evidencePage}>
@@ -169,10 +177,11 @@ function DetailHeader({
   const corrected = correctionNote(item);
   const evidence = evidenceNote(item);
   const revising = revisingNote(item);
+  const unsigned = signOffNote(item);
   return (
     <header className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={meta.badge}>{meta.label}</Badge>
+        <Badge variant={meta.badge}>{unsigned ? `${meta.label} · not signed off` : meta.label}</Badge>
         {item.code && <span className="text-[13px] text-muted-foreground">{item.code}</span>}
       </div>
       <h2 ref={headingRef} tabIndex={-1} className="font-manrope text-xl font-extrabold text-foreground focus:outline-none">
@@ -215,6 +224,12 @@ function DetailHeader({
           )}
         </p>
       )}
+      {unsigned && (
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-warning-ink">
+          <PenLine aria-hidden="true" className="size-4" />
+          {unsigned}
+        </p>
+      )}
       {revising && (
         <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted-foreground">
           <Sparkles aria-hidden="true" className="size-4" />
@@ -255,12 +270,14 @@ function NextStep({
   onDecide,
   evidencePage,
   completePage,
+  uploadPage,
 }: {
   item: Item;
   onOpenPointer: (pointer: GapAnalysisPointer) => void;
   onDecide: (() => void) | null;
   evidencePage: string | null;
   completePage: string | null;
+  uploadPage: string;
 }) {
   const step = nextStepButton(item, { canDecide: !!onDecide, canAddEvidence: !!evidencePage, canComplete: !!completePage });
   if (!step) return null;
@@ -303,7 +320,7 @@ function NextStep({
         )}
         {step.kind === "upload" && (
           <Button asChild>
-            <Link href={SOURCES_HREF}>
+            <Link href={step.target === "new_version" ? uploadPage : SOURCES_HREF}>
               <Upload aria-hidden="true" className="size-4" />
               {step.label}
             </Link>

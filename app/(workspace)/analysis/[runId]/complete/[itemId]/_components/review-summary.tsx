@@ -4,9 +4,8 @@ import { Check, Download, Minus, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { RevisionPage } from "@/services/gap-analysis/type/gap-analysis.type";
+import { newVersionHref } from "../../../_lib/results";
 import { REVISION_COPY, draftName, finalLines, usedCount, usedText } from "../_lib/revision";
-
-const SOURCES_HREF = "/sources";
 
 /** The end: what was used and skipped, then the next steps as the story numbers them (1. Download
  * to Word, 2. Upload new version) and that signing happens in Word. The item stays Incomplete
@@ -74,7 +73,7 @@ export function ReviewSummary({
           </NextStep>
           <NextStep number={2} text={REVISION_COPY.uploadStep} note={REVISION_COPY.stillIncomplete}>
             <Button asChild variant="outline">
-              <Link href={SOURCES_HREF}>
+              <Link href={newVersionHref(page.run_id, page.item_id)}>
                 <Upload aria-hidden="true" className="size-4" />
                 {REVISION_COPY.uploadNew}
               </Link>

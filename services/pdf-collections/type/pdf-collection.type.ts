@@ -10,6 +10,8 @@ export interface PdfCollection {
   folder_id?: string;
   /** Flagged in Sources as a reference framework; only these are offered as the gap analysis reference (MS-848). */
   is_reference_framework?: boolean;
+  /** The file name of the new version that replaced it in an analysis (MS-1118); it stays here, switched off. */
+  replaced_by?: string | null;
 }
 
 export interface SetPdfCollectionActiveRequest {

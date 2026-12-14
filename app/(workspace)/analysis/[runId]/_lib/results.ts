@@ -158,15 +158,27 @@ export type NextStepButton = { label: string; explain: string } & (
   | { kind: "open"; pointer: GapAnalysisPointer }
   | { kind: "decide" }
   | { kind: "evidence" }
-  | { kind: "upload" }
+  | { kind: "upload"; target: "new_version" | "sources" }
 );
 
 const NEXT_STEP_EXPLAIN: Record<GapNextStepAction, string> = {
-  upload_document: "Write the document, then upload it to Sources. The AI checks it on the next run.",
+  upload_document: "Write the document, then upload it. The AI checks this requirement again with it.",
   add_evidence: "Show the record that proves this was carried out: a log, signed form or minutes.",
   revise_document: "Open the document at the place the AI points to and add what is missing.",
   decide_status: "The AI could not settle this. Read what it found, then set the right status.",
+  upload_signed: "The new version's approval block is empty. Upload the signed version and this is checked again.",
 };
+
+/** "Upload new version" (MS-1118): from an item, or from the results page when `itemId` is null. */
+export function newVersionHref(runId: string, itemId: number | null): string {
+  const base = `/analysis/${encodeURIComponent(runId)}/new-version`;
+  return itemId === null ? base : `${base}?item=${itemId}`;
+}
+
+/** "Incomplete · not signed off": the new version made it Done, but nobody signed it yet (MS-1118). */
+export function signOffNote(item: Pick<GapAnalysisItem, "sign_off">): string | null {
+  return item.sign_off === "not_signed" ? "Not signed off: the new version's approval block is empty" : null;
+}
 
 const COMPLETE_EXPLAIN =
   "The AI suggests what to add to the document, one step at a time. You choose what goes in, then download it to Word with the changes tracked.";
@@ -199,9 +211,10 @@ export function nextStepButton(
   if (action === "decide_status") return pointer ? { label: "Review in document", explain, kind: "open", pointer } : null;
   if (pointer && action === "revise_document") return { label: "Open in document", explain, kind: "open", pointer };
   if (action === "add_evidence") {
-    return canAddEvidence ? { label: "Add evidence", explain, kind: "evidence" } : { label: "Upload evidence", explain, kind: "upload" };
+    return canAddEvidence ? { label: "Add evidence", explain, kind: "evidence" } : { label: "Upload evidence", explain, kind: "upload", target: "sources" };
   }
-  return { label: "Upload document", explain, kind: "upload" };
+  if (action === "upload_signed") return { label: "Upload signed version", explain, kind: "upload", target: "new_version" };
+  return { label: "Upload document", explain, kind: "upload", target: "new_version" };
 }
 
 // ---------------------------------------------------------------------------
