@@ -139,6 +139,7 @@ export function useFilesTab({
             kind: "pdf",
             folderId: col.folder_id,
             referenceFramework: col.is_reference_framework === true,
+            replacedBy: col.replaced_by ?? null,
           };
         });
 

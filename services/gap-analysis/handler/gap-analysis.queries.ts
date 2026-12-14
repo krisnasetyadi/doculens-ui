@@ -1,6 +1,7 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { EvidencePage, RevisionPage } from "../type/gap-analysis.type";
 import { gapAnalysisApi } from "./gap-analysis.api";
+import { pdfCollectionsKeys } from "@/services/pdf-collections/handler/pdf-collections.keys";
 import { gapAnalysisKeys } from "./gap-analysis.keys";
 
 export const gapAnalysisQueries = {
@@ -135,6 +136,25 @@ export const gapAnalysisMutations = {
           client.invalidateQueries({ queryKey: gapAnalysisKeys.revision(runId, itemId) }),
           client.invalidateQueries({ queryKey: gapAnalysisKeys.run(runId), exact: true }),
         ]),
+    }),
+
+  /** Reads only: the AI's reading of an uploaded file is stored until confirmed, nothing cached changes. */
+  recogniseNewVersion: () =>
+    mutationOptions({
+      mutationFn: gapAnalysisApi.recogniseNewVersion,
+    }),
+
+  /** Confirming a new version (MS-1118) makes a new run: it is cached under its own id, the run it
+   * started from refetches (its newest run moved on), and the history list, the analyses and Sources
+   * (the replaced file is switched off) refetch. */
+  confirmNewVersion: () =>
+    mutationOptions({
+      mutationFn: gapAnalysisApi.confirmNewVersion,
+      onSuccess: (result, { runId }, _onMutateResult, { client }) => {
+        client.setQueryData(gapAnalysisKeys.run(result.run.run_id), result);
+        return client.invalidateQueries({ queryKey: gapAnalysisKeys.run(runId), exact: true });
+      },
+      meta: { invalidates: [gapAnalysisKeys.runs(), gapAnalysisKeys.analyses(), pdfCollectionsKeys.list()] },
     }),
 
   /** Downloads the report; nothing cached changes. */

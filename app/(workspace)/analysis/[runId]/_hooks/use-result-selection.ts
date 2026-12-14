@@ -35,5 +35,13 @@ export function useResultSelection(items: KeyedItem[], hasTodo: boolean, initial
     setPickedKey(items.find((entry) => entry.item.status === status)?.key ?? null);
   };
 
-  return { tab, changeTab, selectedKey, selected, select: setPickedKey, expanded, expand, showStatus };
+  /** One requirement named elsewhere on the page (the recheck banner, MS-1118), in the tab it is in. */
+  const showRequirement = (key: string) => {
+    const entry = items.find((e) => e.key === key);
+    if (!entry) return;
+    setPickedTab(tabOf(entry.item.status));
+    setPickedKey(key);
+  };
+
+  return { tab, changeTab, selectedKey, selected, select: setPickedKey, expanded, expand, showStatus, showRequirement };
 }

@@ -335,7 +335,7 @@ export interface RevisionPage {
 
 export type RevisionChoiceRequest = { action: "answer" | "edit"; value: string } | { action: "use" | "skip" };
 
-export type GapNextStepAction = "upload_document" | "revise_document" | "add_evidence" | "decide_status";
+export type GapNextStepAction = "upload_document" | "revise_document" | "add_evidence" | "decide_status" | "upload_signed";
 
 export interface GapAnalysisSearched {
   folders: string[];
@@ -370,6 +370,8 @@ export interface GapAnalysisItem {
   can_complete?: boolean;
   /** Someone downloaded the AI's draft of its document, which has not changed since. */
   revising?: RevisionMark | null;
+  /** "not_signed": a new version made it Done, but its approval block is empty (MS-1118). */
+  sign_off?: "not_signed" | null;
   evidence?: string | null;
   source_citation?: string | null;
   recommendation?: string | null;
@@ -396,6 +398,10 @@ export interface GapAnalysisRun {
   /** The run this one's trends compare against. */
   previous_run_id: string | null;
   previous_run_at: string | null;
+  /** The analysis's newest run; a new version is uploaded against it (MS-1118). */
+  latest_run_id?: string | null;
+  /** Set on a run made by uploading a new version: which document, and what moved. */
+  recheck?: GapRecheck | null;
 }
 
 export interface GapAnalysisResponse {
@@ -426,3 +432,80 @@ export interface RunDeletedResponse {
 }
 
 export type GapAnalysisExportFormat = "markdown" | "pdf";
+
+// ---------------------------------------------------------------------------
+// A new version of a document (MS-1118)
+// ---------------------------------------------------------------------------
+
+export type SignOffState = "signed" | "not_signed" | "no_block";
+
+export interface NewVersionSignOff {
+  state: SignOffState;
+  approved_by: string | null;
+  approved_on: string | null;
+}
+
+export interface NewVersionDocument {
+  collection_id: string;
+  file_name: string;
+  label: string;
+  revision: string | null;
+}
+
+export interface NewVersionRequirement {
+  item_id: number | null;
+  requirement_key: string;
+  code: string | null;
+  label: string;
+  status: GapItemStoredStatus;
+}
+
+/** What the AI read in the uploaded file, the document it replaces (if it found one) and what
+ * confirming it would recheck. */
+export interface NewVersionPage {
+  run_id: string;
+  collection_id: string;
+  file_name: string;
+  title: string;
+  number: string | null;
+  revision: string | null;
+  sign_off: NewVersionSignOff;
+  /** False: the AI couldn't read it; the user picks the document. */
+  read: boolean;
+  match: NewVersionDocument | null;
+  /** The revision is higher than the match's; null when either can't be read. */
+  newer: boolean | null;
+  documents: NewVersionDocument[];
+  rechecks: NewVersionRequirement[];
+  from_item: NewVersionRequirement | null;
+  /** Uploaded for a Missing item: no replace question. */
+  missing_item: boolean;
+}
+
+export interface NewVersionRequest {
+  collection_id: string;
+  file_name: string;
+  item_id?: number | null;
+}
+
+export interface NewVersionConfirmRequest extends NewVersionRequest {
+  /** null: a different document, nothing replaced. */
+  replaces: { collection_id: string; file_name: string } | null;
+}
+
+export interface GapRecheckMove {
+  requirement_key: string;
+  code: string | null;
+  label: string;
+  status: GapItemStoredStatus;
+  previous_status: GapItemStoredStatus | null;
+  trend: "improved" | "worse" | "unchanged" | null;
+  sign_off: "not_signed" | null;
+}
+
+export interface GapRecheck {
+  document: { collection_id: string; file_name: string; label: string; revision: string | null };
+  replaced: { collection_id: string; file_name: string; revision: string | null } | null;
+  sign_off: NewVersionSignOff | null;
+  rechecked: GapRecheckMove[];
+}

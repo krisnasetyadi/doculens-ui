@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Download, FileText, RefreshCw, Trash2 } from "lucide-react";
+import { ChevronDown, Download, FileText, RefreshCw, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ActionMenuContent, ActionMenuItem } from "@/components/action-menu";
@@ -15,7 +16,7 @@ import { saveBlob } from "@/lib/save-file";
 import { gapAnalysisKeys } from "@/services/gap-analysis/handler/gap-analysis.keys";
 import { gapAnalysisMutations } from "@/services/gap-analysis/handler/gap-analysis.queries";
 import type { GapAnalysisExportFormat, GapAnalysisRun } from "@/services/gap-analysis/type/gap-analysis.type";
-import { searchedText } from "../_lib/results";
+import { newVersionHref, searchedText } from "../_lib/results";
 import { useCheckAgain } from "../_hooks/use-check-again";
 
 /** A result's title (its goal, else its framework), what was checked and when, and what can be
@@ -37,6 +38,15 @@ export function ResultHeader({ run }: { run: GapAnalysisRun }) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <DownloadMenu runId={run.run_id} />
+        {/* A new version rechecks the requirements that use it (MS-1118); it needs an analysis to go to. */}
+        {run.skill_id === "compliance_gap_check" && run.analysis_id && (
+          <Button asChild variant="outline">
+            <Link href={newVersionHref(run.run_id, null)}>
+              <Upload aria-hidden="true" className="h-4 w-4" />
+              Upload new version
+            </Link>
+          </Button>
+        )}
         {/* The scenario skill is still a scaffold with nothing to check again. */}
         {run.skill_id === "compliance_gap_check" && (
           <Button

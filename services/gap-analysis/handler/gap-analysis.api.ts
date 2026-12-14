@@ -5,6 +5,9 @@ import type {
   EvidencePage,
   GapAnalysisCorrectionRequest,
   GapAnalysisExportFormat,
+  NewVersionConfirmRequest,
+  NewVersionPage,
+  NewVersionRequest,
   ReusableAnalysis,
   RevisionChoiceRequest,
   RevisionPage,
@@ -27,6 +30,8 @@ const evidencePath = (runId: string, itemId: number) =>
 
 const revisionPath = (runId: string, itemId: number) =>
   `${encodeURIComponent(runId)}/${GAP_ANALYSIS_ENDPOINT.ITEMS}/${itemId}/${GAP_ANALYSIS_ENDPOINT.REVISION}`;
+
+const newVersionPath = (runId: string) => `${encodeURIComponent(runId)}/${GAP_ANALYSIS_ENDPOINT.NEW_VERSION}`;
 
 export const gapAnalysisApi = {
   run: (body: GapAnalysisRequest): Promise<GapAnalysisResponse> => api.store<GapAnalysisResponse>(body),
@@ -88,6 +93,16 @@ export const gapAnalysisApi = {
   /** The original document with the used suggestions as tracked changes, for the caller to save. */
   downloadRevision: ({ runId, itemId }: { runId: string; itemId: number }): Promise<Blob> =>
     api.findBlob(`${revisionPath(runId, itemId)}/download`),
+
+  /** A file just uploaded to Sources, read by the AI: the document of the analysis it replaces,
+   * its revision and approval block, and what confirming it would recheck (MS-1118). */
+  recogniseNewVersion: ({ runId, body }: { runId: string; body: NewVersionRequest }): Promise<NewVersionPage> =>
+    api.storeAt<NewVersionPage>(`${newVersionPath(runId)}/recognise`, body),
+
+  /** Record the new version and recheck the requirements that use the document it replaces;
+   * resolves with the new run. */
+  confirmNewVersion: ({ runId, body }: { runId: string; body: NewVersionConfirmRequest }): Promise<GapAnalysisResponse> =>
+    api.storeAt<GapAnalysisResponse>(newVersionPath(runId), body),
 
   /** From "What do you want to check?": the rule file and folders the AI suggests (MS-1114). */
   suggestSetup: (goal: string): Promise<SetupSuggestion> =>

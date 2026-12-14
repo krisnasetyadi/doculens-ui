@@ -10,12 +10,14 @@ import {
   evidenceNote,
   firstItemKey,
   groupItems,
+  newVersionHref,
   nextStepButton,
   pointerOpen,
   pointerPlace,
   rememberedDirection,
   revisingNote,
   searchedText,
+  signOffNote,
   tabCounts,
   todoCount,
   trendText,
@@ -96,6 +98,19 @@ test("the next step is one button with a one-line explanation", () => {
     { label: "Open in document", explain: "Add a restore test.", kind: "open", pointer: pdf });
   assert.equal(nextStepButton(item("a", "missing", { next_step: { action: "upload_document", explain: null } })).label, "Upload document");
   assert.equal(nextStepButton(item("a", "done")), null);
+});
+
+test("a document is uploaded on the new version page; evidence without an analysis in Sources (MS-1118)", () => {
+  const upload = nextStepButton(item("a", "missing", { next_step: { action: "upload_document", explain: null } }));
+  assert.deepEqual([upload.kind, upload.target], ["upload", "new_version"]);
+  const unsigned = nextStepButton(item("a", "incomplete", { sign_off: "not_signed", next_step: { action: "upload_signed", explain: null } }));
+  assert.deepEqual([unsigned.label, unsigned.target], ["Upload signed version", "new_version"]);
+  const proof = nextStepButton(item("a", "incomplete", { next_step: { action: "add_evidence", explain: null } }));
+  assert.deepEqual([proof.label, proof.target], ["Upload evidence", "sources"]);
+  assert.equal(newVersionHref("run 1", 7), "/analysis/run%201/new-version?item=7");
+  assert.equal(newVersionHref("run 1", null), "/analysis/run%201/new-version");
+  assert.equal(signOffNote(item("a", "incomplete", { sign_off: "not_signed" })), "Not signed off: the new version's approval block is empty");
+  assert.equal(signOffNote(item("a", "incomplete")), null);
 });
 
 test("an item the AI could not settle is decided in the correction dialog", () => {
