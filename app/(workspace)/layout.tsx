@@ -33,6 +33,7 @@ import { IconButton } from "@/components/icon-button";
 import { BrandMark } from "@/components/brand-mark";
 import { NewAnalysisDrawer } from "@/features/analysis/components/new-analysis-drawer";
 import { AnalysisNavStatus } from "@/features/analysis/components/analysis-nav-status";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 const SIDEBAR_MIN = 160;
 const SIDEBAR_MAX = 264;
@@ -272,6 +273,7 @@ export default function WorkspaceLayout({
             <span className="hidden lg:inline font-manrope font-bold text-muted-foreground text-[15px] tracking-tight truncate">Knowledge Workspace</span>
           </div>
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <NotificationBell />
             <ThemeToggle />
           </div>
         </header>
