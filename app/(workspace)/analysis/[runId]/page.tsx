@@ -15,6 +15,7 @@ import { filesQueries } from "@/services/files/handler/files.queries";
 import { gapAnalysisQueries } from "@/services/gap-analysis/handler/gap-analysis.queries";
 import type { GapAnalysisPointer, GapAnalysisResponse, GapItemStatus } from "@/services/gap-analysis/type/gap-analysis.type";
 import { useAnalysisRunStore } from "@/stores/analysis-run-store";
+import { useMarkRunRead } from "@/features/notifications/hooks/use-mark-run-read";
 import { canOpen, checkedItems, pointerOpen, todoCount } from "./_lib/results";
 import { useResultSelection } from "./_hooks/use-result-selection";
 import { ResultHeader } from "./_components/result-header";
@@ -88,6 +89,8 @@ function Result({ result }: { result: GapAnalysisResponse }) {
   const initialKey = useSearchParams().get("item") ?? run.recheck?.rechecked[0]?.requirement_key ?? null;
   const selection = useResultSelection(items, todoCount(result.summary) > 0, initialKey);
   const openPointer = usePointerOpener();
+  // Opening a result marks its "finished" notification read (MS-1120).
+  useMarkRunRead(run.run_id);
   const continueInDrawer = useAnalysisRunStore((s) => s.continueInDrawer);
   const openNewAnalysis = useAnalysisRunStore((s) => s.setDrawerOpen);
 

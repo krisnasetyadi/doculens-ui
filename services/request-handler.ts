@@ -115,6 +115,22 @@ export default class RequestHandler {
     }).then((res) => (res.ok ? res : this.rejectWithError(res)));
   }
 
+  /** GET a sub-path and resolve with the response itself, body unread, so the
+   * caller can read a stream as it arrives (the notification events, MS-1120).
+   * A non-2xx response rejects with an ApiError, but a 401 does NOT send the
+   * user to log in: this runs in the background, and an expired session is
+   * handled by the user's next own action, not by a page change out of nowhere. */
+  findRaw(endpoint: string, options?: { signal?: AbortSignal }): Promise<Response> {
+    return fetch(this.buildUrl(endpoint), {
+      headers: { Accept: "text/event-stream", ...this.authHeader() },
+      signal: options?.signal,
+      cache: "no-store",
+    }).then((res) => {
+      if (res.ok) return res;
+      throw new ApiError(res.statusText || "Request failed", res.status);
+    });
+  }
+
   /** POST to a nested sub-path under this resource's base — e.g.
    * `TelegramApi.sync(id, body)` for endpoints that don't fit the flat
    * "POST to base" shape `store()` assumes. Mirrors `store()`'s FormData

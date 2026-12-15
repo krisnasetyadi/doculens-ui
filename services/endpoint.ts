@@ -45,6 +45,9 @@ export const ENDPOINT = {
   // Skill: Reference Framework Gap Analysis
   GAP_ANALYSIS: `${API_V1}/analysis/gap-analysis`,
 
+  // The header bell (MS-1120): list, read, read-all, and a server-sent event stream.
+  NOTIFICATIONS: `${API_V1}/notifications`,
+
   // Payments (dummy/test-mode Stripe Checkout flow — MS-90)
   PAYMENTS: `${API_V1}/payments`,
 } as const;
