@@ -179,9 +179,10 @@ export const EXPORT_OPTIONS: { format: GapAnalysisExportFormat; label: string; e
   { format: "markdown", label: "Markdown", extension: "md" },
 ];
 
-export function exportFileName(runId: string, format: GapAnalysisExportFormat): string {
+/** `name` (the readable base the header builds, MS-1238) with the format's extension. */
+export function exportFileName(name: string, format: GapAnalysisExportFormat): string {
   const extension = EXPORT_OPTIONS.find((o) => o.format === format)?.extension ?? "md";
-  return `gap-analysis-${runId}.${extension}`;
+  return `${name}.${extension}`;
 }
 
 /** "Upload new version" (MS-1118): from an item, or from the results page when `itemId` is null. */

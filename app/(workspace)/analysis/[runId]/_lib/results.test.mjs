@@ -106,9 +106,10 @@ test("the next step is one button with a one-line explanation", () => {
 test("download for auditor offers Excel first, each file named for its format (MS-1119)", () => {
   assert.equal(EXPORT_COPY.button, "Download for auditor");
   assert.deepEqual(EXPORT_OPTIONS.map((o) => o.format), ["xlsx", "pdf", "markdown"]);
-  assert.equal(exportFileName("run-1", "xlsx"), "gap-analysis-run-1.xlsx");
-  assert.equal(exportFileName("run-1", "pdf"), "gap-analysis-run-1.pdf");
-  assert.equal(exportFileName("run-1", "markdown"), "gap-analysis-run-1.md");
+  const name = "gap-analysis-iso-27001-audit-2026-12-15-1430";
+  assert.equal(exportFileName(name, "xlsx"), `${name}.xlsx`);
+  assert.equal(exportFileName(name, "pdf"), `${name}.pdf`);
+  assert.equal(exportFileName(name, "markdown"), `${name}.md`);
 });
 
 test("a document is uploaded on the new version page; evidence without an analysis in Sources (MS-1118)", () => {
