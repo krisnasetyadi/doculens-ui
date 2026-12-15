@@ -1,5 +1,6 @@
 // Type-only imports: `node --test` runs this file as is, and it cannot resolve extensionless paths.
 import type {
+  GapAnalysisExportFormat,
   GapAnalysisItem,
   GapAnalysisPointer,
   GapCorrectionKind,
@@ -168,6 +169,20 @@ const NEXT_STEP_EXPLAIN: Record<GapNextStepAction, string> = {
   decide_status: "The AI could not settle this. Read what it found, then set the right status.",
   upload_signed: "The new version's approval block is empty. Upload the signed version and this is checked again.",
 };
+
+/** "Download for auditor" (MS-1119): the Excel checklist first, then the reports. */
+export const EXPORT_COPY = { button: "Download for auditor" } as const;
+
+export const EXPORT_OPTIONS: { format: GapAnalysisExportFormat; label: string; extension: string }[] = [
+  { format: "xlsx", label: "Excel (.xlsx)", extension: "xlsx" },
+  { format: "pdf", label: "PDF", extension: "pdf" },
+  { format: "markdown", label: "Markdown", extension: "md" },
+];
+
+export function exportFileName(runId: string, format: GapAnalysisExportFormat): string {
+  const extension = EXPORT_OPTIONS.find((o) => o.format === format)?.extension ?? "md";
+  return `gap-analysis-${runId}.${extension}`;
+}
 
 /** "Upload new version" (MS-1118): from an item, or from the results page when `itemId` is null. */
 export function newVersionHref(runId: string, itemId: number | null): string {

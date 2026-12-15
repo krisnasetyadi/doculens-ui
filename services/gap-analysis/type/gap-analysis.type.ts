@@ -431,7 +431,8 @@ export interface RunDeletedResponse {
   deleted: boolean;
 }
 
-export type GapAnalysisExportFormat = "markdown" | "pdf";
+/** "xlsx" is the auditor's checklist (MS-1119): one row per requirement. */
+export type GapAnalysisExportFormat = "xlsx" | "pdf" | "markdown";
 
 // ---------------------------------------------------------------------------
 // A new version of a document (MS-1118)

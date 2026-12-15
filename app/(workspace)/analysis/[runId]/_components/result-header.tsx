@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Download, FileText, RefreshCw, Trash2, Upload } from "lucide-react";
+import { ChevronDown, Download, FileSpreadsheet, FileText, RefreshCw, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ActionMenuContent, ActionMenuItem } from "@/components/action-menu";
@@ -16,7 +16,7 @@ import { saveBlob } from "@/lib/save-file";
 import { gapAnalysisKeys } from "@/services/gap-analysis/handler/gap-analysis.keys";
 import { gapAnalysisMutations } from "@/services/gap-analysis/handler/gap-analysis.queries";
 import type { GapAnalysisExportFormat, GapAnalysisRun } from "@/services/gap-analysis/type/gap-analysis.type";
-import { newVersionHref, searchedText } from "../_lib/results";
+import { EXPORT_COPY, EXPORT_OPTIONS, exportFileName, newVersionHref, searchedText } from "../_lib/results";
 import { useCheckAgain } from "../_hooks/use-check-again";
 
 /** A result's title (its goal, else its framework), what was checked and when, and what can be
@@ -75,7 +75,7 @@ function DownloadMenu({ runId }: { runId: string }) {
     exportMutation.mutate(
       { runId, format },
       {
-        onSuccess: (blob) => saveBlob(blob, `gap-analysis-${runId}.${format === "pdf" ? "pdf" : "md"}`),
+        onSuccess: (blob) => saveBlob(blob, exportFileName(runId, format)),
         onError: (err) => toast(errorToast("Couldn't download the result", err)),
       },
     );
@@ -89,19 +89,19 @@ function DownloadMenu({ runId }: { runId: string }) {
           loadingText="Downloading…"
           icon={<Download className="h-4 w-4" />}
         >
-          Download
+          {EXPORT_COPY.button}
           <ChevronDown className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <ActionMenuContent align="end">
-        <ActionMenuItem onClick={() => download("pdf")}>
-          <MenuIcon><FileText {...MENU_LUCIDE} /></MenuIcon>
-          PDF
-        </ActionMenuItem>
-        <ActionMenuItem onClick={() => download("markdown")}>
-          <MenuIcon><FileText {...MENU_LUCIDE} /></MenuIcon>
-          Markdown
-        </ActionMenuItem>
+        {EXPORT_OPTIONS.map((option) => (
+          <ActionMenuItem key={option.format} onClick={() => download(option.format)}>
+            <MenuIcon>
+              {option.format === "xlsx" ? <FileSpreadsheet {...MENU_LUCIDE} /> : <FileText {...MENU_LUCIDE} />}
+            </MenuIcon>
+            {option.label}
+          </ActionMenuItem>
+        ))}
       </ActionMenuContent>
     </DropdownMenu>
   );
