@@ -8,6 +8,9 @@ import {
   correctionNote,
   evidenceHref,
   evidenceNote,
+  EXPORT_COPY,
+  EXPORT_OPTIONS,
+  exportFileName,
   firstItemKey,
   groupItems,
   newVersionHref,
@@ -98,6 +101,14 @@ test("the next step is one button with a one-line explanation", () => {
     { label: "Open in document", explain: "Add a restore test.", kind: "open", pointer: pdf });
   assert.equal(nextStepButton(item("a", "missing", { next_step: { action: "upload_document", explain: null } })).label, "Upload document");
   assert.equal(nextStepButton(item("a", "done")), null);
+});
+
+test("download for auditor offers Excel first, each file named for its format (MS-1119)", () => {
+  assert.equal(EXPORT_COPY.button, "Download for auditor");
+  assert.deepEqual(EXPORT_OPTIONS.map((o) => o.format), ["xlsx", "pdf", "markdown"]);
+  assert.equal(exportFileName("run-1", "xlsx"), "gap-analysis-run-1.xlsx");
+  assert.equal(exportFileName("run-1", "pdf"), "gap-analysis-run-1.pdf");
+  assert.equal(exportFileName("run-1", "markdown"), "gap-analysis-run-1.md");
 });
 
 test("a document is uploaded on the new version page; evidence without an analysis in Sources (MS-1118)", () => {
