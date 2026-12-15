@@ -37,7 +37,7 @@ export function ResultHeader({ run }: { run: GapAnalysisRun }) {
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <DownloadMenu runId={run.run_id} />
+        <DownloadMenu runId={run.run_id} title={title} />
         {/* A new version rechecks the requirements that use it (MS-1118); it needs an analysis to go to. */}
         {run.skill_id === "compliance_gap_check" && run.analysis_id && (
           <Button asChild variant="outline">
@@ -67,18 +67,23 @@ export function ResultHeader({ run }: { run: GapAnalysisRun }) {
   );
 }
 
-function DownloadMenu({ runId }: { runId: string }) {
+function DownloadMenu({ runId, title }: { runId: string; title: string }) {
   const { toast } = useToast();
   const exportMutation = useMutation(gapAnalysisMutations.export());
 
-  const download = (format: GapAnalysisExportFormat) =>
+  const download = (format: GapAnalysisExportFormat) => {
+    // shortcut: accented letters become hyphens; the minute keeps two same-day exports apart.
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-|-$/g, "");
+    const when = new Date().toLocaleString("sv-SE").slice(0, 16).replace(" ", "-").replace(":", "");
+    const name = ["gap-analysis", slug, when].filter(Boolean).join("-");
     exportMutation.mutate(
       { runId, format },
       {
-        onSuccess: (blob) => saveBlob(blob, `gap-analysis-${runId}.${format === "pdf" ? "pdf" : "md"}`),
+        onSuccess: (blob) => saveBlob(blob, `${name}.${format === "pdf" ? "pdf" : "md"}`),
         onError: (err) => toast(errorToast("Couldn't download the result", err)),
       },
     );
+  };
 
   return (
     <DropdownMenu>
