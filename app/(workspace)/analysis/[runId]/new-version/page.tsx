@@ -13,6 +13,7 @@ import type { GapAnalysisResponse } from "@/services/gap-analysis/type/gap-analy
 import { NEW_VERSION_COPY as COPY, itemDocument, itemsUsing } from "./_lib/new-version";
 import { useNewVersion } from "./_hooks/use-new-version";
 import { UploadPanel } from "./_components/upload-panel";
+import { runTitle } from "../../_lib/runs";
 import { RecognisedCard } from "./_components/recognised-card";
 
 /** "Upload new version" (MS-1118), from an item (?item=<item id>) or from the results page: the
@@ -80,7 +81,7 @@ function NewVersion({ result, itemId }: { result: GapAnalysisResponse; itemId: n
     <>
       <Link href={back} className="flex items-center gap-1.5 self-start text-sm text-muted-foreground transition-colors hover:text-foreground">
         <ArrowLeft className="h-4 w-4" />
-        {run.goal || run.framework_name}
+        {runTitle(run)}
       </Link>
       <header className="flex max-w-3xl flex-col gap-2">
         <h1 className="font-manrope text-3xl font-extrabold text-foreground">{missingItem ? COPY.titleMissing : COPY.title}</h1>

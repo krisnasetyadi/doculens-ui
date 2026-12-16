@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileSearch, Trash2 } from "lucide-react";
+import { FileSearch, Pencil, Trash2 } from "lucide-react";
 import { DataTableStatic, type ColumnDef } from "@/components/datatable";
 import { Badge } from "@/components/ui/badge";
 import { formatDateTime } from "@/lib/date";
 import type { GapAnalysisRunListItem } from "@/services/gap-analysis/type/gap-analysis.type";
 import { TruncatedCell } from "./gap-analysis-shared";
-import { STATUS_META, SUMMARY_ORDER } from "../_lib/runs";
+import { STATUS_META, SUMMARY_ORDER, runLabel } from "../_lib/runs";
 
 interface AnalysisRunsTableProps {
   runs: GapAnalysisRunListItem[];
@@ -18,6 +18,7 @@ interface AnalysisRunsTableProps {
   showRunBy: boolean;
   isLoading: boolean;
   emptyState: React.ReactNode;
+  onRename: (run: GapAnalysisRunListItem) => void;
   onDelete: (run: GapAnalysisRunListItem) => void;
 }
 
@@ -26,7 +27,9 @@ const names = (ids: string[], labelOf: (id: string) => string) => ids.map(labelO
 function buildColumns(labelOf: (id: string) => string, showRunBy: boolean): ColumnDef<GapAnalysisRunListItem>[] {
   const columns: ColumnDef<GapAnalysisRunListItem>[] = [
     {
-      accessorKey: "framework_name",
+      id: "framework_name",
+      // The name the user gave the run (MS-1239), else its framework; sorted and shown the same.
+      accessorFn: runLabel,
       header: "Framework",
       size: 200,
       minSize: 140,
@@ -35,7 +38,7 @@ function buildColumns(labelOf: (id: string) => string, showRunBy: boolean): Colu
           href={`/analysis/${row.original.run_id}`}
           className="font-manrope font-bold text-foreground hover:text-primary hover:underline"
         >
-          {row.original.framework_name}
+          {runLabel(row.original)}
         </Link>
       ),
     },
@@ -112,9 +115,9 @@ function buildColumns(labelOf: (id: string) => string, showRunBy: boolean): Colu
   return columns;
 }
 
-/** Every saved analysis, newest first (MS-916). The framework opens its result; the row menu opens or
- * deletes it. */
-export function AnalysisRunsTable({ runs, labelOf, showRunBy, isLoading, emptyState, onDelete }: AnalysisRunsTableProps) {
+/** Every saved analysis, newest first (MS-916). The framework opens its result; the row menu opens,
+ * renames (MS-1239) or deletes it. */
+export function AnalysisRunsTable({ runs, labelOf, showRunBy, isLoading, emptyState, onRename, onDelete }: AnalysisRunsTableProps) {
   const router = useRouter();
   return (
     <DataTableStatic
@@ -130,6 +133,11 @@ export function AnalysisRunsTable({ runs, labelOf, showRunBy, isLoading, emptySt
           title: "Open result",
           icon: <FileSearch className="size-4" />,
           onClick: (run: GapAnalysisRunListItem) => router.push(`/analysis/${run.run_id}`),
+        },
+        {
+          title: "Rename",
+          icon: <Pencil className="size-4" />,
+          onClick: (run: GapAnalysisRunListItem) => onRename(run),
         },
         {
           title: "Delete",

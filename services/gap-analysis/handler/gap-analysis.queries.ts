@@ -1,5 +1,5 @@
 import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
-import type { EvidencePage, RevisionPage } from "../type/gap-analysis.type";
+import type { EvidencePage, GapAnalysisResponse, GapAnalysisRunListItem, RevisionPage } from "../type/gap-analysis.type";
 import { gapAnalysisApi } from "./gap-analysis.api";
 import { pdfCollectionsKeys } from "@/services/pdf-collections/handler/pdf-collections.keys";
 import { gapAnalysisKeys } from "./gap-analysis.keys";
@@ -72,6 +72,22 @@ export const gapAnalysisMutations = {
   draftRequirements: () =>
     mutationOptions({
       mutationFn: gapAnalysisApi.draftRequirements,
+    }),
+
+  /** The saved name replaces the one in the cached list and result at once, so the table and the
+   * result's heading change without a refetch (MS-1239). */
+  rename: () =>
+    mutationOptions({
+      mutationFn: gapAnalysisApi.renameRun,
+      onSuccess: ({ run_id, name }, _vars, _onMutateResult, { client }) => {
+        client.setQueryData<GapAnalysisRunListItem[]>(gapAnalysisKeys.runs(), (runs) =>
+          runs?.map((run) => (run.run_id === run_id ? { ...run, name } : run)),
+        );
+        client.setQueryData<GapAnalysisResponse>(gapAnalysisKeys.run(run_id), (result) =>
+          result && { ...result, run: { ...result.run, name } },
+        );
+      },
+      meta: { invalidates: [gapAnalysisKeys.runs()] },
     }),
 
   delete: () =>

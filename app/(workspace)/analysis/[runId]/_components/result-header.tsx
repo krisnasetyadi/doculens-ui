@@ -18,11 +18,12 @@ import { gapAnalysisMutations } from "@/services/gap-analysis/handler/gap-analys
 import type { GapAnalysisExportFormat, GapAnalysisRun } from "@/services/gap-analysis/type/gap-analysis.type";
 import { EXPORT_COPY, EXPORT_OPTIONS, exportFileName, newVersionHref, searchedText } from "../_lib/results";
 import { useCheckAgain } from "../_hooks/use-check-again";
+import { runTitle } from "../../_lib/runs";
 
-/** A result's title (its goal, else its framework), what was checked and when, and what can be
+/** A result's title (the name the user gave it, else its goal, else its framework), what was checked and when, and what can be
  * done with the whole run: download it, check it again, delete it. */
 export function ResultHeader({ run }: { run: GapAnalysisRun }) {
-  const title = run.goal || run.framework_name;
+  const title = runTitle(run);
   const scope = searchedText(run.searched);
   const checkAgain = useCheckAgain(run);
 
