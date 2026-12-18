@@ -16,8 +16,9 @@ import { gapAnalysisMutations, gapAnalysisQueries } from "@/services/gap-analysi
 import type { GapAnalysisRunListItem } from "@/services/gap-analysis/type/gap-analysis.type";
 import { AnalysisRunsTable } from "./_components/analysis-runs-table";
 import { AnalysisUpgradeState } from "./_components/analysis-upgrade-state";
+import { RenameRunDialog } from "./_components/rename-run-dialog";
 import { RunningAnalysisRow } from "./_components/running-analysis-row";
-import { filterRuns } from "./_lib/runs";
+import { filterRuns, runLabel } from "./_lib/runs";
 
 /**
  * Analysis (MS-916): every analysis the user has run, and the one place to start a new one. Today
@@ -33,10 +34,13 @@ export default function AnalysisPage() {
 
   const runsQuery = useQuery({ ...gapAnalysisQueries.runs(), enabled: gapCheckAvailable });
   const deleteMutation = useMutation(gapAnalysisMutations.delete());
+  const renameMutation = useMutation(gapAnalysisMutations.rename());
 
   const [search, setSearch] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<GapAnalysisRunListItem | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [renameTarget, setRenameTarget] = useState<GapAnalysisRunListItem | null>(null);
+  const [renameOpen, setRenameOpen] = useState(false);
 
   const runs = useMemo(() => runsQuery.data ?? [], [runsQuery.data]);
   // Each run names its own collections, including ones the viewer doesn't own (an admin's view of
@@ -56,6 +60,23 @@ export default function AnalysisPage() {
     setDeleteTarget(run);
     setDeleteOpen(true);
   };
+
+  const requestRename = (run: GapAnalysisRunListItem) => {
+    setRenameTarget(run);
+    setRenameOpen(true);
+  };
+
+  /** Rejects on failure, so the dialog stays open with the typed name. */
+  const confirmRename = (name: string) =>
+    renameMutation
+      .mutateAsync({ runId: renameTarget!.run_id, name })
+      .then(() => {
+        toast({ title: "Analysis renamed", variant: "success" });
+      })
+      .catch((err: unknown) => {
+        toast(errorToast("Couldn't rename this analysis", err));
+        throw err;
+      });
 
   /** Resolves to false on failure, so the confirmation stays open for another try. */
   const confirmDelete = () =>
@@ -143,7 +164,7 @@ export default function AnalysisPage() {
                       aria-label="Search analyses"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Search by framework or document"
+                      placeholder="Search by name, framework or document"
                       className="pl-9"
                     />
                   </div>
@@ -155,6 +176,7 @@ export default function AnalysisPage() {
                     showRunBy={isAdmin}
                     isLoading={runsQuery.isPending}
                     emptyState={emptyState}
+                    onRename={requestRename}
                     onDelete={requestDelete}
                   />
                 </div>
@@ -163,11 +185,18 @@ export default function AnalysisPage() {
           </>
         )}
 
+        <RenameRunDialog
+          open={renameOpen}
+          onOpenChange={setRenameOpen}
+          currentName={renameTarget ? runLabel(renameTarget) : ""}
+          onSubmit={confirmRename}
+        />
+
         <DeleteConfirmDialog
           open={deleteOpen}
           onOpenChange={setDeleteOpen}
           title="Delete this analysis?"
-          description={deleteTarget ? `"${deleteTarget.framework_name}" and its result will be removed. This cannot be undone.` : ""}
+          description={deleteTarget ? `"${runLabel(deleteTarget)}" and its result will be removed. This cannot be undone.` : ""}
           onConfirm={confirmDelete}
         />
       </div>

@@ -18,6 +18,7 @@ import type {
   GapAnalysisResponse,
   GapAnalysisRunListItem,
   RunDeletedResponse,
+  RunRenamedResponse,
 } from "../type/gap-analysis.type";
 
 const api = new RequestHandler(GAP_ANALYSIS_ENDPOINT.BASE);
@@ -43,6 +44,10 @@ export const gapAnalysisApi = {
 
   getRun: (runId: string): Promise<GapAnalysisResponse> =>
     api.find<GapAnalysisResponse>(encodeURIComponent(runId)),
+
+  /** Give a run its own name (MS-1239); the server answers with the name as saved. */
+  renameRun: ({ runId, name }: { runId: string; name: string }): Promise<RunRenamedResponse> =>
+    api.patchAt<RunRenamedResponse>(encodeURIComponent(runId), { name }),
 
   deleteRun: (runId: string): Promise<RunDeletedResponse> =>
     api.delete<RunDeletedResponse>(encodeURIComponent(runId)),

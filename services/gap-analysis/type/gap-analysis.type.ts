@@ -382,6 +382,8 @@ export interface GapAnalysisRun {
   run_id: string;
   skill_id: SkillId;
   framework_name: string;
+  /** The name the user gave this run (MS-1239); null shows the goal, else framework_name. */
+  name?: string | null;
   reference_collection_ids: string[];
   target_collection_ids: string[];
   scenario_input?: string | null;
@@ -424,6 +426,11 @@ export interface GapAnalysisRunListItem extends Omit<GapAnalysisRun, "previous_r
   not_checked: number;
   /** The owner's email; only sent to admins, who are the only ones seeing other people's runs. */
   run_by: string | null;
+}
+
+export interface RunRenamedResponse {
+  run_id: string;
+  name: string;
 }
 
 export interface RunDeletedResponse {
