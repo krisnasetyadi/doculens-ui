@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { dialogMeta, filterDialogs, storedMessagesLabel, telegramChatRemoveSummary } from "./telegram-chats.ts";
+import { BRAND } from "../../../../lib/brand.ts";
 
 const dialogs = [{ title: "Tim Marketing" }, { title: "tim marketing lama" }, { title: "Budi" }, { title: "Ünal" }];
 
@@ -31,14 +32,14 @@ test("a group Telegram gave no member count for shows only its type", () => {
 test("the removal sentence says what goes and that Telegram is untouched", () => {
   assert.equal(
     telegramChatRemoveSummary({ title: "Tim Marketing", chat_collection_id: "a", message_count: 640 }),
-    "Removes 'Tim Marketing' and its 640 stored messages from DocuLens. Your Telegram chat is not affected.",
+    `Removes 'Tim Marketing' and its 640 stored messages from ${BRAND.name}. Your Telegram chat is not affected.`,
   );
 });
 
 test("one message reads in the singular and thousands get a separator", () => {
   assert.equal(
     telegramChatRemoveSummary({ title: "A", chat_collection_id: "a", message_count: 1 }),
-    "Removes 'A' and its 1 stored message from DocuLens. Your Telegram chat is not affected.",
+    `Removes 'A' and its 1 stored message from ${BRAND.name}. Your Telegram chat is not affected.`,
   );
   assert.match(telegramChatRemoveSummary({ title: "A", chat_collection_id: "a", message_count: 12400 }), /its 12,400 stored messages/);
 });
@@ -46,7 +47,7 @@ test("one message reads in the singular and thousands get a separator", () => {
 test("a chat synced before counts were saved does not claim a number", () => {
   assert.equal(
     telegramChatRemoveSummary({ title: "Old", chat_collection_id: "a", message_count: null }),
-    "Removes 'Old' and its stored messages from DocuLens. Your Telegram chat is not affected.",
+    `Removes 'Old' and its stored messages from ${BRAND.name}. Your Telegram chat is not affected.`,
   );
 });
 

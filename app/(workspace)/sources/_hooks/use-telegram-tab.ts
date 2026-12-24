@@ -11,6 +11,7 @@ import type {
   DeleteResponse,
 } from "@/services";
 import type { SortState } from "../_types/sources.type";
+import { BRAND } from "@/lib/brand";
 
 export function useTelegramTab({ isAdmin }: { isAdmin: boolean }) {
   const { toast } = useToast();
@@ -85,7 +86,7 @@ export function useTelegramTab({ isAdmin }: { isAdmin: boolean }) {
       setTelegramConnections((prev) => prev.filter((c) => c.connection_id !== id));
       toast({
         title: "Telegram connection removed",
-        description: "DocuLens was logged out of the account and its synced chats were deleted.",
+        description: `${BRAND.name} was logged out of the account and its synced chats were deleted.`,
         variant: "success",
       });
       return true;
@@ -111,7 +112,7 @@ export function useTelegramTab({ isAdmin }: { isAdmin: boolean }) {
       updateTelegramChats(connectionId, (chats) => chats.filter((c) => c.dialog_id !== chat.dialog_id));
       toast({
         title: "Chat removed",
-        description: `'${chat.title}' and its stored messages were deleted from DocuLens.`,
+        description: `'${chat.title}' and its stored messages were deleted from ${BRAND.name}.`,
         variant: "success",
       });
       return true;

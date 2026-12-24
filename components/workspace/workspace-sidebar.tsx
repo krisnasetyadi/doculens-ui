@@ -24,6 +24,7 @@ import { TruncatedTooltip } from "@/components/truncated-tooltip";
 import { BrandMark } from "@/components/brand-mark";
 import { discardSessionSave } from "@/features/chat/lib/session-saver";
 import { AnalysisNavStatus } from "@/features/analysis/components/analysis-nav-status";
+import { BRAND } from "@/lib/brand";
 
 interface WorkspaceNavContentProps {
   /** Opens the shared settings modal owned by the layout — the header's
@@ -324,7 +325,7 @@ export function WorkspaceNavContent({
         <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5 group min-w-0">
           <BrandMark />
           <div className="min-w-0">
-            <h1 className="font-manrope text-base font-extrabold text-sidebar-foreground leading-none">DocuLens</h1>
+            <h1 className="font-manrope text-base font-extrabold text-sidebar-foreground leading-none">{BRAND.name}</h1>
             <p data-sidebar-subtitle className="font-manrope text-[9px] font-bold tracking-[0.1em] uppercase text-muted-foreground/90 mt-1 whitespace-nowrap truncate">Document Intelligence</p>
           </div>
         </Link>

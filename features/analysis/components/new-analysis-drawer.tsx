@@ -31,6 +31,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Notice } from "@/components/notice";
 import { useAnalysisSetup, type SetupRun } from "../hooks/use-analysis-setup";
 import { AnalysisSetup } from "./setup/analysis-setup";
+import { BRAND } from "@/lib/brand";
 
 const REDIRECT_COUNTDOWN_SECONDS = 3;
 
@@ -258,7 +259,7 @@ export function NewAnalysisDrawer() {
                     description="This can take a while for large frameworks. You can close this panel and keep working; you will be told when it is done."
                   />
                   <Notice tone="info" className="gap-1.5 px-2.5 py-2 text-[10.7811px] leading-4 [&_svg]:size-3">
-                    The analysis runs in this browser tab. Keep DocuLens open until it finishes: reloading or closing
+                    The analysis runs in this browser tab. Keep {BRAND.name} open until it finishes: reloading or closing
                     the tab stops it. Only one analysis can run at a time.
                   </Notice>
                 </div>

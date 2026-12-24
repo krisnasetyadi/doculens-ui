@@ -13,8 +13,8 @@ export const NEW_VERSION_COPY = {
   title: "Upload new version",
   titleMissing: "Upload document",
   intro:
-    "The document you revised and signed in Word, as usual. DocuLens keeps it as a new version and checks again only the requirements that use it.",
-  introMissing: "The document this requirement needs. DocuLens reads it and checks this requirement again.",
+    "The document you revised and signed in Word, as usual. Ocullar keeps it as a new version and checks again only the requirements that use it.",
+  introMissing: "The document this requirement needs. Ocullar reads it and checks this requirement again.",
   pick: "Choose or drop a file here",
   pickHint: "Word or PDF, including signed scans",
   revisingNote: (by: string | null, date: string) => `${by || "Someone"} is revising this document · draft downloaded ${date}`,

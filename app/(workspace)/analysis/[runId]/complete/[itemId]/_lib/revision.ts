@@ -36,7 +36,7 @@ export const REVISION_COPY = {
   // MS-1117 AC: 1. Download to Word, 2. Upload new version, and one line that signing happens in Word.
   downloadStep: "Open it in Word and accept or reject each tracked change.",
   uploadStep: "Upload the finished document. The requirements that use it are checked again.",
-  signingLine: "Sign and approve the document in Word, as you usually do. DocuLens has no approval step.",
+  signingLine: "Sign and approve the document in Word, as you usually do. Ocullar has no approval step.",
   stillIncomplete: "The requirement stays Incomplete until the new version is checked.",
 } as const;
 

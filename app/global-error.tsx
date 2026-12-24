@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { RotateCw, TriangleAlert } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 // Last resort: only reached when the root layout itself crashes, which also
@@ -39,11 +40,11 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
       <body className="font-sans antialiased bg-background text-foreground">
         <div className="flex min-h-screen items-center justify-center px-4">
           <div className="w-full max-w-lg">
-            <p className="mb-2 text-center font-manrope text-base font-extrabold">DocuLens</p>
+            <p className="mb-2 text-center font-manrope text-base font-extrabold">{BRAND.name}</p>
             <EmptyState
               icon={TriangleAlert}
               heading="Something went wrong"
-              description="DocuLens could not start. Reload the page to try again."
+              description={`${BRAND.name} could not start. Reload the page to try again.`}
               action={{ label: "Reload", onClick: () => window.location.reload(), icon: RotateCw }}
               ctaVariant="primary"
             />

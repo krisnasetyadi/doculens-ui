@@ -34,6 +34,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { NewAnalysisDrawer } from "@/features/analysis/components/new-analysis-drawer";
 import { AnalysisNavStatus } from "@/features/analysis/components/analysis-nav-status";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import { BRAND } from "@/lib/brand";
 
 const SIDEBAR_MIN = 160;
 const SIDEBAR_MAX = 264;
@@ -260,7 +261,7 @@ export default function WorkspaceLayout({
             {/* Mobile: brand mark stands in for the sidebar (hidden below lg) */}
             <Link href="/" className="group flex items-center gap-2 lg:hidden shrink-0 -ml-1">
               <BrandMark size="sm" />
-              <span className="font-manrope font-extrabold text-foreground text-sm">DocuLens</span>
+              <span className="font-manrope font-extrabold text-foreground text-sm">{BRAND.name}</span>
             </Link>
             <IconButton
               label={sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}

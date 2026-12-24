@@ -117,6 +117,7 @@ import { FormInlineError } from "@/components/forms/form-inline-error";
 import { ApiError } from "@/services/api-error";
 import { RetryNotice } from "@/components/retry-notice";
 import { panelVariants } from "@/components/panel";
+import { BRAND } from "@/lib/brand";
 
 interface SettingsModalProps {
   open: boolean;
@@ -1520,7 +1521,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
                 </SettingsSection>
               ) : myUsageLoaded ? (
                 <p className="font-inter text-xs text-muted-foreground">
-                  Your workspace doesn&apos;t have an active DocuLens subscription yet.
+                  Your workspace doesn&apos;t have an active {BRAND.name} subscription yet.
                 </p>
               ) : null}
             </div>
@@ -1968,7 +1969,7 @@ export function SettingsModal({ open, onOpenChange }: SettingsModalProps) {
                   size="compact"
                   icon={CreditCard}
                   heading="No active subscription"
-                  description="Your workspace doesn't have an active DocuLens subscription yet."
+                  description={`Your workspace doesn't have an active ${BRAND.name} subscription yet.`}
                   action={{
                     label: "View plans & pricing",
                     onClick: () => {

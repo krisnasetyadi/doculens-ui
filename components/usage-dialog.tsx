@@ -15,6 +15,7 @@ import { Panel } from "@/components/panel";
 import { Notice } from "@/components/notice";
 import { panelVariants } from "@/components/panel";
 import { cn } from "@/lib/utils";
+import { BRAND } from "@/lib/brand";
 
 interface UsageDialogProps {
   open: boolean;
@@ -104,7 +105,7 @@ export function UsageDialog({
           </Panel>
         ) : loaded ? (
           <p className="text-sm text-muted-foreground font-inter">
-            Your workspace doesn&apos;t have an active DocuLens subscription yet.
+            Your workspace doesn&apos;t have an active {BRAND.name} subscription yet.
           </p>
         ) : null}
 

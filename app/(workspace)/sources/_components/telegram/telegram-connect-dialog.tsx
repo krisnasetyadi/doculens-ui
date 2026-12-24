@@ -49,6 +49,7 @@ import {
   type TelegramCodeValues,
   type TelegramPasswordValues,
 } from "../../_lib/source-forms";
+import { BRAND } from "@/lib/brand";
 
 // "qr" is the default sign-in; "form" (phone number + code) is the fallback for someone on the
 // same phone as their Telegram app, who cannot scan their own screen.
@@ -67,6 +68,9 @@ const isExpiredFlow = (err: unknown) => err instanceof ApiError && err.status ==
 const EXPIRED_FLOW_MESSAGE = "This sign-in has expired. Close this dialog and start again.";
 const QR_EXPIRED_MESSAGE = "The code was not scanned in time.";
 const NOT_CONFIGURED_MESSAGE = "Telegram is not set up on this server yet.";
+/** What Telegram calls our login in its list of devices. The server sets it (`device_model`) when an account
+ * is linked, so it keeps the product's former name until the server is renamed and the account linked again. */
+const TELEGRAM_DEVICE_NAME = "DocuLens";
 
 interface TelegramConnectDialogProps {
   open: boolean;
@@ -74,7 +78,7 @@ interface TelegramConnectDialogProps {
   /** Skip straight to the chat picker for an already-connected account —
    * used by "Add more chats" on an existing connection. */
   existingConnection?: TelegramConnectionSource | null;
-  /** False when the server has no DocuLens Telegram app configured: nothing can sign in. */
+  /** False when the server has no Telegram app configured: nothing can sign in. */
   appConfigured: boolean;
   /** Fired once a connection exists and at least one sync attempt has run,
    * so the caller can refresh its connections list. */
@@ -388,7 +392,7 @@ export function TelegramConnectDialog({
           </DialogTitle>
           {(step === "qr" || step === "form") && (
             <DialogDescription>
-              Link your Telegram account so DocuLens can bring in the chats you pick. A live
+              Link your Telegram account so {BRAND.name} can bring in the chats you pick. A live
               connection you can re-sync anytime, not a file export.
             </DialogDescription>
           )}
@@ -405,7 +409,7 @@ export function TelegramConnectDialog({
                   size="compact"
                   icon={MessageCircle}
                   heading={NOT_CONFIGURED_MESSAGE}
-                  description="Ask whoever runs DocuLens to add its Telegram app settings, then try again."
+                  description={`Ask whoever runs ${BRAND.name} to add its Telegram app settings, then try again.`}
                 />
               ) : (
                 <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
@@ -441,8 +445,9 @@ export function TelegramConnectDialog({
                 </div>
               )}
               <p className="text-xs text-muted-foreground">
-                DocuLens only reads the chats you pick next, so you can ask questions about them. To remove its
-                access, delete this connection here, or end the DocuLens session in Telegram under Settings → Devices.
+                {BRAND.name} only reads the chats you pick next, so you can ask questions about them. To remove its
+                access, delete this connection here, or end its session in Telegram under Settings → Devices, where it may
+                be listed as {TELEGRAM_DEVICE_NAME}.
               </p>
               {appConfigured && (
                 <Button type="button" variant="link" size="sm" className="h-auto px-0" onClick={switchToPhone}>

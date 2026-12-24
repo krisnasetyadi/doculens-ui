@@ -28,7 +28,7 @@ export function telegramChatRemoveSummary(chat: {
   const messages = chat.message_count;
   const stored =
     messages == null ? "its stored messages" : `its ${count.format(messages)} stored ${messages === 1 ? "message" : "messages"}`;
-  return `Removes '${chat.title}' and ${stored} from DocuLens. ${untouched}`;
+  return `Removes '${chat.title}' and ${stored} from Ocullar. ${untouched}`;
 }
 
 /** How many messages a chat has stored. Chats synced before the count was saved have none to show. */

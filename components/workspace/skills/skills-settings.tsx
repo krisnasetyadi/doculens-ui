@@ -21,6 +21,7 @@ import { IconButton } from "@/components/icon-button";
 import { Badge } from "@/components/ui/badge";
 import { IconTile } from "@/components/icon-tile";
 import { EmptyState, NoResults } from "@/components/empty-state";
+import { BRAND } from "@/lib/brand";
 
 type SkillFilter = "all" | SkillScope;
 type SkillView = { kind: "list" } | { kind: "upload" } | { kind: "detail"; skillId: string };
@@ -182,7 +183,7 @@ export function SkillsSettings({ active }: { active: boolean }) {
               <EmptyState
                 size="compact"
                 icon={FileText}
-                heading={filter === "team" ? "No team skills yet" : filter === "personal" ? "No personal skills yet" : "Make DocuLens work your way"}
+                heading={filter === "team" ? "No team skills yet" : filter === "personal" ? "No personal skills yet" : `Make ${BRAND.name} work your way`}
                 description={filter === "team" && !isAdmin ? "Skills shared by your admin will appear here." : "Add a Markdown file with instructions you want to use again."}
                 action={filter !== "team" || isAdmin ? { label: "Add your first skill", icon: Plus, onClick: () => navigate({ kind: "upload" }) } : undefined}
               />
