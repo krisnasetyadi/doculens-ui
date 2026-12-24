@@ -1,3 +1,5 @@
+import { BRAND } from "@/lib/brand";
+
 export interface Plan {
   id: "free" | "individual" | "team" | "enterprise";
   name: string;
@@ -23,7 +25,7 @@ export const PLANS: Plan[] = [
     name: "Free",
     price: "Rp 0",
     period: "/mo",
-    tagline: "Try DocuLens with no cost, no card required",
+    tagline: `Try ${BRAND.name} with no cost, no card required`,
     highlight: false,
     features: [
       "1 user",

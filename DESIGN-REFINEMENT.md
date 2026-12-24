@@ -1,4 +1,6 @@
-# DocuLens Design Refinement (MS-681, corner standard)
+# Ocullar Workspace Design Refinement (MS-681, corner standard)
+
+> **Workspace only.** The public pages (landing, pricing, 404, sign in, payment) follow [DESIGN.md](DESIGN.md), the new design language. This file stays in force for everything behind the login until the workspace moves to DESIGN.md too.
 
 This file records the refined look from the UI/UX refinement and the **target values** for new and restyled UI. It started with MS-681 and was rewritten for the corner standard ticket (one corner per kind of element, no button glow or lift, one component per recurring thing). Where it differs from the first version, this version wins. It extends the `doculens-design` skill and does not replace it: that skill still describes the voice of the product (Manrope speaks, Inter is read, one blue accent, eyebrow and wordmark patterns, empty-state shape, icon sets by role). The skill was updated by the corner standard ticket only for the radius table and the no glow, no hover lift rule; where it is silent or older, this file wins, and the table "Where this overrides doculens-design" lists which value. The component index is the "Shared building blocks" table below.
 
@@ -93,7 +95,7 @@ One corner standard, taken from the shared (shadcn) components. Each kind of ele
 
 - The corner comes from the component. A button beside a text field always has the field's corner. No `rounded-*` on `Button`, `IconButton`, `Input`, `Textarea`, `SelectTrigger`, `Badge`, `Skeleton`, `DialogContent`, `AlertDialogContent`.
 - A container that is not a shared component (list row, panel, well) uses the corner of its area. Prefer `Panel` for a bordered surface.
-- Nothing is larger than 12px in the workspace, auth and payment pages, except pills. No `rounded-2xl`, `rounded-3xl`, `rounded-[14px]`, `[10px]`, `[11px]`. Only the landing page's decorative sections may go larger. The one exception, by ticket: the Sources tab panel is 14px (`rounded-[14px]`, in `TAB_PANEL_CLASS`).
+- Nothing is larger than 12px in the workspace, except pills. No `rounded-2xl`, `rounded-3xl`, `rounded-[14px]`, `[10px]`, `[11px]`. The public pages (landing, pricing, sign in, register, checkout, 404) have corners of their own, up to 38px on a framed section; see `app/public-theme.css`. The one exception, by ticket: the Sources tab panel is 14px (`rounded-[14px]`, in `TAB_PANEL_CLASS`).
 - A nested shape is never rounder than its parent minus the padding between them. The Sources tab rail is the one place this is applied to a tab: a 12px rail with 4px padding holds an 8px active pill.
 - A small label is a badge (6px). A chip you can click, or a count bubble, is a pill.
 

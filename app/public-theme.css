@@ -1,0 +1,309 @@
+/* The visual language of the public pages (landing, pricing, 404, sign in, payment): DESIGN.md as code.
+   Colours, type and depth come from that file; change them there first, then here. Where it and the
+   approved mockup disagree, these pages follow the mockup: the dark colours (navy surfaces, white text
+   on a mid blue button), the bluish light fills, and a headline size of its own for each section.
+
+   The scope is the whole document while a public page is on screen, found through the
+   `data-public-theme` attribute on the page's outer element. Setting it on <html> rather than on that
+   element matters for two things that render outside it: dialogs and menus, which Radix mounts at the
+   end of <body>, and the body background seen when a page is pulled past its edge. The shared
+   components keep working because the scope only gives new values to the variables they already read. */
+
+:root {
+  /* The same in both modes. */
+  --highlight: #ffde99;
+  --highlight-foreground: #111e34;
+  --ink: #050e24;
+  /* These tell kinds of things apart. They never mean good or bad. */
+  --category-red: #df4935;
+  --category-green: #108253;
+  --category-teal: #029571;
+  --category-sky: #2374c9;
+  --category-indigo: #425ad2;
+  --category-violet: #8765ce;
+}
+
+html:has([data-public-theme]) {
+  --nf-inter: var(--nf-manrope);
+  --radius: 0.75rem;
+
+  --background: #f7f8fa;
+  --foreground: #111e34;
+  --card: #ffffff;
+  --card-foreground: #111e34;
+  --popover: #ffffff;
+  --popover-foreground: #111e34;
+  --primary: #2159d8;
+  --primary-hover: #1a49bf;
+  --primary-pressed: #163fa6;
+  --primary-foreground: #ffffff;
+  --link: #2159d8;
+  --secondary: #eef3fe;
+  --secondary-foreground: #2159d8;
+  --muted: #f1f5fa;
+  /* The groove a set of switches sits in, and the bubble around a question. */
+  --track: #edf2fc;
+  --muted-foreground: #4c5969;
+  --subtle-foreground: #616b7f;
+  --accent: #eef3fe;
+  --accent-foreground: #2159d8;
+  --selected: #eef3fe;
+  --inverse: #111e34;
+  --inverse-foreground: #ffffff;
+  --signal: #c9641a;
+  --destructive: #b42318;
+  --success: #319667;
+  --success-soft: #dbf5e9;
+  --success-ink: #067647;
+  --warning: #e39832;
+  --warning-soft: #fff0d9;
+  --warning-ink: #b54708;
+  --danger-soft: #fde8e6;
+  --danger-ink: #b42318;
+  --info-soft: #e1ebff;
+  --info-ink: #2658ac;
+  --border: #e3e6eb;
+  /* A line across the page itself, quieter than the edge of a card. */
+  --hairline: #162c4a1f;
+  --border-strong: #cdd2da;
+  --input: #7d8798;
+  --ring: #2159d8;
+  --elevation-raised: 0 1px 2px #1018280a, 0 6px 18px -8px #2159d81f;
+  --elevation-floating: 0 1px 2px #111e340f, 0 8px 24px -4px #111e3429;
+  --elevation-overlay: 0 3px 8px #112f640d, 0 24px 64px -12px #10234447;
+  /* The one card on an otherwise empty page: sign in, checkout. */
+  --elevation-stage: 0 2px 7px #06173706, 0 18px 72px #06173710;
+  /* The sheet of the document drawings: warm at one corner, like paper under a lamp. */
+  --paper: linear-gradient(150deg, #fffefa, #f8faff 68%, #fff4e7);
+  /* A card with a little light on it: the plans and the policy review. */
+  --sheen: linear-gradient(155deg, #ffffff 4%, #f2f5fb 116%);
+
+  /* Framed sections sit inside the window with rounded corners. The gap between frame and window edge,
+     the corner, and the distance from the frame to its content. */
+  --frame-gap: clamp(7px, 0.85vw, 18px);
+  --frame-radius: clamp(21px, 2.2vw, 38px);
+  --page-gutter: calc(var(--frame-gap) + clamp(22px, 5vw, 100px));
+}
+
+html.dark:has([data-public-theme]) {
+  --background: #0e1420;
+  --foreground: #e8ecf3;
+  --card: #161e2e;
+  --card-foreground: #e8ecf3;
+  --popover: #161e2e;
+  --popover-foreground: #e8ecf3;
+  /* A fill only: as text it is too dark on these surfaces. Text and icons use --link. */
+  --primary: #3a6ee8;
+  --primary-hover: #2f62de;
+  --primary-pressed: #2654c4;
+  --primary-foreground: #ffffff;
+  --link: #8db0ff;
+  --secondary: #17264a;
+  --secondary-foreground: #a9c4ff;
+  --muted: #1e2739;
+  --track: #27324a;
+  --muted-foreground: #a9b4c4;
+  --subtle-foreground: #8592a6;
+  --accent: #17264a;
+  --accent-foreground: #a9c4ff;
+  --selected: #17264a;
+  --inverse: #e8ecf3;
+  --inverse-foreground: #0e1420;
+  --signal: #ffcf99;
+  --highlight: #ebc57e;
+  --destructive: #ff8a7a;
+  --success: #3fa77c;
+  --success-soft: #0f3324;
+  --success-ink: #5fd39a;
+  --warning: #c98b36;
+  --warning-soft: #3a2710;
+  --warning-ink: #f0b060;
+  --danger-soft: #3b1f22;
+  --danger-ink: #ff8a7a;
+  --info-soft: #22345a;
+  --info-ink: #a9c4ff;
+  --border: #2a3447;
+  --hairline: #ffffff12;
+  --border-strong: #6b7891;
+  --input: #6b7891;
+  --ring: #8db0ff;
+  --elevation-raised: inset 0 1px 0 #ffffff14, 0 10px 30px -14px #00000099;
+  --elevation-floating: inset 0 0 0 1px #ffffff14, 0 10px 30px #00000066;
+  --elevation-overlay: 0 0 0 1px #2a3447, 0 30px 100px #000000b3;
+  --elevation-stage: inset 0 1px 0 #ffffff14, 0 24px 60px #00000080;
+  --paper: linear-gradient(150deg, #eceae3, #e4e8ef 66%, #ece2d4);
+  --sheen: linear-gradient(180deg, #1e2739, #161e2e);
+}
+
+/* Content placed on the dark pictures. They look the same in both modes, so the roles are fixed here:
+   white text, a white main button, and the highlight colour for the focus ring. */
+.on-ink {
+  --foreground: #ffffff;
+  --muted-foreground: #cad3e2;
+  --subtle-foreground: #a9b5ca;
+  --inverse: #ffffff;
+  --inverse-foreground: #111e34;
+  --signal: #ffbd89;
+  --accent: #ffffff1f;
+  --accent-foreground: #ffffff;
+  --secondary: #ffffff1f;
+  --secondary-foreground: #ffffff;
+  --muted: #ffffff1a;
+  --border: #ffffff2e;
+  --border-strong: #ffffff66;
+  --ring: #ffde99;
+  color: var(--foreground);
+}
+
+/* A printed page: ink on paper in both modes, because it stands for someone's document. */
+.on-paper {
+  --foreground: #111e34;
+  --muted-foreground: #4c5969;
+  --subtle-foreground: #616b7f;
+  --primary: #2159d8;
+  --link: #2159d8;
+  --border: #16356223;
+  --highlight: #ffde99;
+  color: var(--foreground);
+}
+
+@theme inline {
+  --color-link: var(--link);
+  --color-track: var(--track);
+  --color-hairline: var(--hairline);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-signal: var(--signal);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-ink: var(--ink);
+  --color-border-strong: var(--border-strong);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
+  --shadow-stage: var(--elevation-stage);
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.15, 1);
+}
+
+/* Type steps. Named type-*, not text-*, because tailwind-merge reads an unknown text-* class as a
+   colour and would drop it next to text-foreground. */
+@utility type-display-xl {
+  font: 490 clamp(54px, 5.45vw, 96px) / 1.08 var(--font-manrope);
+  letter-spacing: -0.058em;
+  @media (max-width: 899px) {
+    font-size: clamp(32px, 11.1vw, 62px);
+  }
+}
+/* A section's headline. The sections set their own size, taken from the mockup, on top of this one. */
+@utility type-display-lg {
+  /* 40px, except on the narrowest phones, where a line of a heading would break in two. */
+  font: 480 clamp(min(40px, 11.25vw), 4.6vw, 64px) / 1.08 var(--font-manrope);
+  letter-spacing: -0.058em;
+}
+@utility type-display-md {
+  font: 520 clamp(34px, 3.4vw, 48px) / 1.1 var(--font-manrope);
+  letter-spacing: -0.05em;
+}
+/* The title of the sign in and checkout cards: a little tighter and heavier than a page's headline. */
+@utility type-card-title {
+  font: 570 clamp(26px, 3vw, 35px) / 1.14 var(--font-manrope);
+  letter-spacing: -0.053em;
+}
+@utility type-title-lg {
+  font: 650 18px / 1.34 var(--font-manrope);
+  letter-spacing: -0.03em;
+}
+@utility type-title-sm {
+  font: 600 14px / 1.43 var(--font-manrope);
+  letter-spacing: -0.015em;
+}
+@utility type-lead {
+  font: 500 clamp(15px, 1.24vw, 22px) / 1.52 var(--font-manrope);
+  letter-spacing: -0.025em;
+}
+@utility type-body-md {
+  font: 500 14px / 1.52 var(--font-manrope);
+  letter-spacing: -0.018em;
+}
+@utility type-body-sm {
+  font: 500 13px / 1.4 var(--font-manrope);
+  letter-spacing: -0.01em;
+}
+@utility type-label-lg {
+  font: 600 15px / 1.15 var(--font-manrope);
+  letter-spacing: -0.027em;
+}
+@utility type-label-md {
+  font: 650 13px / 1.54 var(--font-manrope);
+  letter-spacing: -0.02em;
+}
+@utility type-label-sm {
+  font: 650 12.5px / 1.6 var(--font-manrope);
+}
+
+/* Focus on the public pages: a solid ring with a gap, for the keyboard only. */
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* A low window (a laptop with browser bars): long forms close up so the button stays in view. */
+@custom-variant short (@media (max-height: 700px));
+
+/* A section set inside the window with rounded corners. */
+@utility frame {
+  margin-inline: var(--frame-gap);
+  border-radius: var(--frame-radius);
+  overflow: clip;
+}
+
+@utility page-width {
+  width: 100%;
+  max-width: calc(1480px + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+/* A section comes up as it is scrolled into view. Only where the browser can tie it to the scroll
+   position: everywhere else, and with reduced motion, the content is simply there. No script is
+   involved, so nothing can leave the text hidden. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+html:has([data-public-theme]) ::selection {
+  background: #f9c898;
+  color: #111e34;
+}
+
+html.dark:has([data-public-theme]) ::selection {
+  background: #7a5434;
+  color: #fff3e6;
+}
+
+/* Set by ThemeToggle for as long as the colours change over. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-fade:has([data-public-theme]) :is(*, ::before, ::after) {
+    transition:
+      color 0.22s,
+      background-color 0.22s,
+      border-color 0.22s,
+      outline-color 0.22s !important;
+  }
+}

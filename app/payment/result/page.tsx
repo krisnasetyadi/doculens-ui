@@ -1,18 +1,16 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { ArrowRight, Check, LoaderCircle, RotateCcw, X } from "lucide-react";
 import { paymentsApi } from "@/services/payments/handler/payments.api";
 import type { PaymentStatus } from "@/services/payments/type/checkout.type";
 import { useToast } from "@/hooks/use-toast";
-import { Button } from "@/components/ui/button";
-import { NavButton } from "@/components/nav-button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { SKELETON_TONE } from "@/lib/skeleton-tones";
-import { cn } from "@/lib/utils";
+import { PillButton } from "@/components/pill-button";
+import { PillLink } from "@/components/pill-link";
+import { StatusCard } from "@/components/status-card";
+import { BackToPricing } from "../_components/back-to-pricing";
+import { TestModeLabel } from "../_components/test-mode-label";
 
 type ResolvedState = "loading" | "idle" | PaymentStatus;
 
@@ -112,10 +110,17 @@ function PaymentResult() {
   if (state === "succeeded") {
     return (
       <ResultCard
-        icon={<CheckCircle2 className="h-12 w-12 text-primary" />}
+        key={state}
+        tone="success"
+        icon={<Check />}
         title="Payment successful"
         description={`This was a test transaction — no real charge was made. Your plan is now active. Redirecting to your workspace in ${Math.max(secondsLeft, 0)}s…`}
-        primary={{ label: "Go to Workspace now", href: "/home" }}
+        action={
+          <PillLink href="/home" size="xl" className="w-full">
+            Go to Workspace now
+            <ArrowRight className="size-4.5" />
+          </PillLink>
+        }
       />
     );
   }
@@ -123,12 +128,22 @@ function PaymentResult() {
   if (state === "pending") {
     return (
       <ResultCard
-        icon={<Loader2 className="h-12 w-12 text-primary animate-spin" />}
+        key={state}
+        tone="waiting"
+        icon={<LoaderCircle className="animate-spin motion-reduce:animate-none" />}
         title="Still confirming your payment"
         description="Stripe hasn't told us the outcome yet — this is usually just a few seconds' delay. Check again in a moment."
-        primary={{ label: "Check again", onClick: () => setCheckNonce((n) => n + 1) }}
-        secondaryHref="/pricing"
-        secondaryLabel="Back to pricing"
+        action={
+          <PillButton
+            size="xl"
+            icon={<RotateCcw className="size-4.5" />}
+            onClick={() => setCheckNonce((n) => n + 1)}
+            className="w-full"
+          >
+            Check again
+          </PillButton>
+        }
+        backToPricing
       />
     );
   }
@@ -136,16 +151,19 @@ function PaymentResult() {
   if (state === "failed" || state === "cancelled") {
     return (
       <ResultCard
-        icon={<XCircle className="h-12 w-12 text-destructive" />}
+        key={state}
+        tone={state === "cancelled" ? "info" : "error"}
+        icon={<X />}
         title={state === "cancelled" ? "Payment cancelled" : "Payment failed"}
         description="No charge was made — this is a test transaction. You can try again with a different test card."
-        primary={
-          planId
-            ? { label: "Try again", href: `/payment?plan=${planId}` }
-            : undefined
+        action={
+          planId && (
+            <PillLink href={`/payment?plan=${planId}`} size="xl" className="w-full">
+              Try again
+            </PillLink>
+          )
         }
-        secondaryHref="/pricing"
-        secondaryLabel="Back to pricing"
+        backToPricing
       />
     );
   }
@@ -153,89 +171,43 @@ function PaymentResult() {
   // idle — direct navigation with nothing to look up
   return (
     <ResultCard
-      icon={<XCircle className="h-12 w-12 text-muted-foreground" />}
+      key={state}
+      tone="info"
+      icon={<X />}
       title="Nothing to show here"
       description="There's no payment to confirm. Pick a plan to get started."
-      secondaryHref="/pricing"
-      secondaryLabel="Back to pricing"
+      backToPricing
     />
   );
 }
 
-/**
- * The result card while the outcome is looked up: the card's own shape (icon, title, description,
- * button) with placeholders. The stage text "Confirming your payment…" stays real, because this is
- * a process in progress with retries, not a fixed piece of content.
- */
+/** The result card while the outcome is looked up. */
 function PaymentResultSkeleton() {
   return (
-    <Card
-      role="status"
-      aria-busy="true"
-    >
-      <CardContent className="flex flex-col items-center text-center gap-4 py-10">
-        <Skeleton aria-hidden="true" className="size-12 rounded-full" />
-        <div className="flex flex-col items-center">
-          <h2 className="font-manrope text-xl font-extrabold text-foreground">Confirming your payment…</h2>
-          <div aria-hidden="true" className="mt-2 flex w-full max-w-sm flex-col items-center">
-            <div className="flex h-5 items-center"><Skeleton className="h-[9px] w-72 max-w-full" /></div>
-            <div className="flex h-5 items-center"><Skeleton className="h-[9px] w-48 max-w-full" /></div>
-          </div>
-        </div>
-        <div aria-hidden="true" className="mt-2 flex w-full flex-col gap-3">
-          <Skeleton className={cn("h-9 w-full", SKELETON_TONE.chip)} />
-        </div>
-      </CardContent>
-    </Card>
+    <div role="status" aria-busy="true">
+      <ResultCard
+        tone="info"
+        icon={<LoaderCircle className="animate-spin motion-reduce:animate-none" />}
+        title="Confirming your payment…"
+        description="This takes a few seconds."
+      />
+    </div>
   );
 }
 
 function ResultCard({
-  icon,
-  title,
-  description,
-  primary,
-  secondaryHref,
-  secondaryLabel,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  /** A page to go to (the button shows its loading state until it arrives) or an action to run. */
-  primary?: { label: string; href?: string; onClick?: () => void };
-  secondaryHref?: string;
-  secondaryLabel?: string;
+  action,
+  backToPricing = false,
+  ...card
+}: Omit<ComponentProps<typeof StatusCard>, "top" | "children"> & {
+  /** The main way on: a page to go to or an action to run. */
+  action?: ReactNode;
+  backToPricing?: boolean;
 }) {
   return (
-    <Card>
-      <CardContent className="flex flex-col items-center text-center gap-4 py-10">
-        {icon}
-        <div>
-          <h2 className="font-manrope text-xl font-extrabold text-foreground">{title}</h2>
-          <p className="text-sm text-muted-foreground font-inter mt-2 max-w-sm">{description}</p>
-        </div>
-        <div className="flex flex-col gap-3 w-full mt-2">
-          {primary && (
-            primary.href ? (
-              <NavButton href={primary.href} className="w-full">
-                {primary.label}
-              </NavButton>
-            ) : (
-              <Button onClick={primary.onClick} className="w-full">
-                {primary.label}
-              </Button>
-            )
-          )}
-          {secondaryHref && (
-            <Link
-              href={secondaryHref}
-              className="text-sm text-primary font-semibold underline-offset-4 hover:underline font-inter"
-            >
-              {secondaryLabel}
-            </Link>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+    <StatusCard top={<TestModeLabel className="justify-center" />} {...card}>
+      {action}
+      {backToPricing && <BackToPricing />}
+    </StatusCard>
   );
 }

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "@/components/ui/toaster";
+import { BRAND } from "@/lib/brand";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -14,9 +15,8 @@ const manrope = Manrope({ subsets: ["latin"], variable: "--nf-manrope", display:
 const inter = Inter({ subsets: ["latin"], variable: "--nf-inter", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "DocuLens — Document Intelligence",
-  description:
-    "Query your PDFs, database, and chat logs with natural language using AI",
+  title: { default: `${BRAND.name}: ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
+  description: BRAND.description,
   generator: "v0.app",
 };
 
@@ -25,10 +25,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // data-scroll-behavior: links inside a page glide to their section, but opening another page must
+  // start at its top at once; Next turns the smooth scrolling off for that when it sees this.
   // Dark mode only: without color-scheme, every scroller not styled by
   // .custom-scrollbar keeps a light track and thumb on the dark surfaces.
   return (
-    <html lang="en" suppressHydrationWarning className={`${manrope.variable} ${inter.variable} scroll-smooth [&.dark]:[color-scheme:dark]`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${manrope.variable} ${inter.variable} scroll-smooth [&.dark]:[color-scheme:dark]`}>
       <head>
         {/* The empty catch inside is deliberate: if storage is blocked the theme falls back to the system
             preference, and a failure here must never stop the page from rendering. */}

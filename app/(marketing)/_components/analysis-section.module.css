@@ -1,0 +1,247 @@
+.tint {
+  background: linear-gradient(99deg, #050e24ea, #050e24cc 38%, #050e249c 49%, #050e240d 78%);
+}
+.stage {
+  display: grid;
+  align-items: center;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 46% 48%;
+  align-items: center;
+  gap: 6%;
+  width: 85%;
+  margin-inline: auto;
+  padding-block: 88px 44px;
+}
+.title {
+  margin-bottom: min(5svh, 4vw);
+  font-size: clamp(35px, min(4.6vw, 8.3svh), 77px);
+  font-weight: 540;
+  line-height: 1.045;
+  letter-spacing: -0.056em;
+}
+
+/* Pinned only where the whole stage fits the window. Everywhere else the steps are buttons. */
+@media (min-height: 640px) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .track {
+    height: 225svh;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+  .columns {
+    padding-block: 78px 10px;
+  }
+}
+
+.steps {
+  border-left: 1px solid #ffffff2b;
+}
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(28px, 2.65vw, 48px) minmax(0, 1fr);
+  width: 100%;
+  padding: clamp(13px, 1.75svh, 22px) 0 clamp(13px, 1.75svh, 22px) clamp(20px, 1.85vw, 34px);
+  border-radius: 4px;
+  color: #aebbd0;
+  font-family: var(--font-manrope);
+  text-align: left;
+  cursor: pointer;
+  transition: color 150ms;
+}
+.step:hover,
+.step[aria-current] {
+  color: #fff;
+}
+/* The marker that runs along the line beside the current step. */
+.step::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 2px;
+  background: #ffbb86;
+  transform: scaleY(0);
+  transition: transform 300ms var(--ease-settle);
+}
+.step[aria-current]::before {
+  transform: none;
+}
+.number {
+  font-size: clamp(12px, 0.96vw, 16px);
+  font-weight: 570;
+  line-height: calc(clamp(19px, 1.55vw, 28px) * 1.45);
+  font-variant-numeric: tabular-nums;
+}
+.step[aria-current] .number {
+  color: #ffc089;
+}
+.name {
+  display: block;
+  font-size: clamp(19px, 1.55vw, 28px);
+  font-weight: 540;
+  line-height: 1.45;
+  letter-spacing: -0.04em;
+  transform-origin: left center;
+  transition: transform 300ms var(--ease-settle);
+}
+.step[aria-current] .name {
+  font-weight: 620;
+  transform: scale(1.21);
+}
+/* The current step's text opens under its title; on small screens the panel tells the story. */
+.detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 300ms var(--ease-settle), opacity 150ms;
+}
+.step[aria-current] .detail {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.text {
+  display: block;
+  max-width: 27em;
+  padding-top: 0.7em;
+  color: #cad3e2;
+  font-size: clamp(14px, 1.08vw, 18px);
+  font-weight: 500;
+  line-height: 1.58;
+  letter-spacing: -0.018em;
+}
+
+@media (max-width: 767px) {
+  .tint {
+    background: linear-gradient(#050e24dc, #050e24dc 38%, #050e2488 55%, #050e2424);
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    width: min(92%, 640px);
+    padding-block: 80px 48px;
+  }
+  .title {
+    margin-bottom: 20px;
+    font-size: clamp(29px, min(9.4vw, 4.9svh), 46px);
+    text-align: center;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-left: 0;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    min-height: 48px;
+    padding: 0 2px 10px;
+    border-bottom: 1px solid #ffffff2b;
+    text-align: center;
+  }
+  .step::before {
+    inset: auto 0 -1px;
+    width: auto;
+    height: 2px;
+    transform: scaleX(0);
+  }
+  .number {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .name {
+    font-size: clamp(12px, 3.4vw, 16px);
+    line-height: 1.4;
+    letter-spacing: -0.03em;
+  }
+  .step[aria-current] .name {
+    transform: none;
+  }
+  .detail,
+  .long {
+    display: none;
+  }
+}
+
+/* On a phone the scene is pinned too, where title, steps and panel fit under the header together. */
+@media (max-width: 767px) and (min-width: 360px) and (min-height: 780px) and (prefers-reduced-motion: no-preference) {
+  .track {
+    height: 225svh;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+  }
+  .columns {
+    gap: clamp(17px, 3svh, 30px);
+    padding-block: 74px 10px;
+  }
+}
+
+/* The panel shows the app, so it goes back to the app's own colours inside the dark picture. */
+.frame {
+  --foreground: #111e34;
+  --muted-foreground: #4d6079;
+  --muted: #f1f5fa;
+  --track: #edf2fc;
+  --border: #dde4ee;
+  --border-strong: #cdd2da;
+  --ring: #2159d8;
+  --sheet: linear-gradient(150deg, white, #f3f7ff);
+  padding: 8px;
+  border-radius: 28px;
+  background: #e2eeff30;
+  box-shadow: inset 0 0 0 1px #ffffff66;
+  color: var(--foreground);
+  font-size: clamp(14px, min(1.2vw, 2.52svh), 21px);
+  backdrop-filter: blur(22px);
+}
+:global(.dark) .frame {
+  --foreground: #e8ecf3;
+  --muted-foreground: #a9b4c4;
+  --muted: #1e2739;
+  --track: #27324a;
+  --border: #2a3447;
+  --border-strong: #6b7891;
+  --ring: #8db0ff;
+  --sheet: linear-gradient(180deg, #1e2739, #161e2e);
+  background: #9db8f214;
+  box-shadow: inset 0 0 0 1px #ffffff24;
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  padding-inline: 2em;
+  border-radius: 21px;
+  background: var(--sheet);
+}
+@media (max-width: 1100px) {
+  .sheet {
+    padding-inline: 1.35em;
+  }
+}
+@media (max-width: 767px) {
+  .frame {
+    padding: 5px;
+    border-radius: 24px;
+    font-size: clamp(14px, 1.82svh, 16px);
+  }
+  .sheet {
+    padding-inline: 1.35em;
+    border-radius: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail,
+  .name,
+  .step::before {
+    transition: none;
+  }
+}

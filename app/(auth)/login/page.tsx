@@ -5,21 +5,15 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { AuthApi } from "@/services/resources/auth-api";
 import { FormRootError } from "@/components/forms/form-root-error";
 import { ApiError } from "@/services/api-error";
 import { useToast, errorToast } from "@/hooks/use-toast";
 import { TokenResponse } from "@/services/types";
 import { useAuthStore } from "@/stores/auth-store";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { ShellCard } from "@/components/brand-shell";
+import { PillButton } from "@/components/pill-button";
 import { FormInput } from "@/components/forms/form-input";
 import { FormPasswordInput } from "@/components/forms/form-password-input";
 import { loginSchema, LoginFormValues } from "@/lib/validations/auth";
@@ -85,58 +79,56 @@ function LoginForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl">Sign in</CardTitle>
-        <CardDescription>
-          Enter your email and password to continue.
-        </CardDescription>
-      </CardHeader>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <FormFieldset busy={loading} className="block space-y-6">
-          <CardContent className="space-y-4">
-            <FormInput
-              control={form.control}
-              name="email"
-              label="Email"
-              type="email"
-              autoComplete="email"
-              autoFocus
-              disabled={loading}
-            />
-            <FormPasswordInput
-              control={form.control}
-              name="password"
-              label="Password"
-              autoComplete="current-password"
-              disabled={loading}
-            />
-          </CardContent>
-          <CardFooter className="flex flex-col gap-3">
-            <FormRootError form={form} className="w-full" />
-            <Button
-              type="submit"
-              loading={loading}
-              loadingText="Signing in…"
-              className="w-full transition-colors"
-            >
-              Sign in
-            </Button>
-            <p className="text-sm text-muted-foreground text-center font-inter">
-              Don&apos;t have an account?{" "}
-              <Link href={registerHref} className="text-primary font-semibold underline-offset-4 hover:underline">
-                Register
-              </Link>
-            </p>
-            <p className="text-xs text-muted-foreground/70 text-center font-inter">
-              Just looking?{" "}
-              <Link href="/pricing" className="text-primary font-semibold underline-offset-4 hover:underline">
-                View pricing
-              </Link>
-            </p>
-          </CardFooter>
+    <ShellCard aria-labelledby="auth-title">
+      <h1 id="auth-title" className="type-card-title">
+        Sign in
+      </h1>
+      <p className="type-body-md mt-2 text-muted-foreground">Enter your email and password to continue.</p>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-5.5">
+        <FormFieldset busy={loading} className="grid gap-4">
+          <FormInput
+            control={form.control}
+            name="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            autoFocus
+            size="lg"
+            disabled={loading}
+          />
+          <FormPasswordInput
+            control={form.control}
+            name="password"
+            label="Password"
+            autoComplete="current-password"
+            size="lg"
+            disabled={loading}
+          />
+          <FormRootError form={form} />
+          <PillButton
+            type="submit"
+            size="lg"
+            loading={loading}
+            loadingText="Signing in…"
+            trailingIcon={<ArrowRight className="size-4.5" />}
+            className="mt-1.5 w-full"
+          >
+            Sign in
+          </PillButton>
         </FormFieldset>
       </form>
-    </Card>
+      <p className="type-body-md mt-4.5 text-center text-muted-foreground short:mt-3.5">
+        Don&apos;t have an account?{" "}
+        <Link href={registerHref} className="focus-ring rounded-xs font-bold text-link underline-offset-4 hover:underline">
+          Register
+        </Link>
+      </p>
+      <p className="type-body-sm mt-2 text-center text-muted-foreground">
+        Just looking?{" "}
+        <Link href="/pricing" className="focus-ring rounded-xs font-bold text-link underline-offset-4 hover:underline">
+          View pricing
+        </Link>
+      </p>
+    </ShellCard>
   );
 }

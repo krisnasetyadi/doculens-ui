@@ -1,0 +1,43 @@
+.page {
+  color: #384764;
+  font: 500 clamp(15px, 1.14vw, 19px) / 1.54 var(--font-manrope);
+  letter-spacing: -0.02em;
+}
+.page p {
+  margin-top: 1.15em;
+}
+.heading {
+  color: #111e34;
+  font-size: clamp(24px, 1.9vw, 33px);
+  font-weight: 620;
+  line-height: 1.14;
+  letter-spacing: -0.05em;
+}
+.mark {
+  padding: 0.12em 0.14em;
+  background: linear-gradient(var(--highlight), var(--highlight)) no-repeat 0 / 100% 100%;
+  color: #182b4b;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: mark-in 720ms 150ms var(--ease-settle) backwards;
+}
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 2.1em;
+  padding-top: 1.15em;
+  border-top: 1px solid var(--border);
+  color: #4d6079;
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    animation: none;
+  }
+}
+@keyframes mark-in {
+  from {
+    background-size: 0 100%;
+  }
+}

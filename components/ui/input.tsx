@@ -19,6 +19,8 @@ const inputVariants = cva(
         default: 'h-9 px-3 py-1 text-base md:text-sm',
         // Compact: a field inside a dense row or table cell.
         sm: 'h-7 px-2 py-0.5 text-xs md:text-xs',
+        // The sign in and register forms: a tall field, set into the card by a slightly darker fill.
+        lg: 'h-11.5 rounded-lg bg-background px-3.5 text-base shadow-none focus-visible:ring-ring/20 md:text-sm dark:bg-muted',
       },
     },
     defaultVariants: { size: 'default' },

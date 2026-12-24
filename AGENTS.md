@@ -1,5 +1,5 @@
 # Scope
-- DocuLens frontend (`chat-ui`). Stack: Next.js 16 App Router, React 19, TypeScript (strict), TanStack Query v5 for server state, Zustand for client state, Tailwind CSS 4 with shadcn/Radix primitives, react-hook-form + zod.
+- Ocullar frontend (`chat-ui`, formerly DocuLens). Stack: Next.js 16 App Router, React 19, TypeScript (strict), TanStack Query v5 for server state, Zustand for client state, Tailwind CSS 4 with shadcn/Radix primitives, react-hook-form + zod.
 - The only backend consumer contract is `services/endpoint.ts` against the FastAPI backends `pdf-reader` (local dev) and `hf-doculens-api` (deployed HF Space).
 
 # Structure & Data Layer Rules (read first)
@@ -42,7 +42,8 @@
 - API layer: fetch-based `RequestHandler` (`services/request-handler.ts`), not axios. Auth header and 401 redirect are handled centrally there, not per call site.
   - Every backend domain is registered under exactly ONE base path; list/create/delete/activate/etc. are sub-paths under it (e.g. `api/v1/pdf-collections` then `upload`, `activate`, `{id}`). Never reintroduce a domain scattered across several prefixes.
   - **Backend routes are mirrored in two repos** — `pdf-reader` and `hf-doculens-api` — that must stay functionally identical. Any route change needs the same change in both backends' `router/*.py` and in `services/endpoint.ts` / `services/<domain>/endpoint.ts`.
-- Styling: Tailwind 4 utilities with consistent ordering (layout → box → typography → color → state → animation); shadcn/Radix primitives; CSS variables for theming; `next-themes` for dark mode. Follow the `doculens-design` skill for new or restyled UI.
+- Styling: Tailwind 4 utilities with consistent ordering (layout → box → typography → color → state → animation); shadcn/Radix primitives; CSS variables for theming; `next-themes` for dark mode. Two design languages apply: the public pages (landing, pricing, 404, sign in, payment) follow [DESIGN.md](DESIGN.md) through `app/public-theme.css`; the workspace follows the `doculens-design` skill and [DESIGN-REFINEMENT.md](DESIGN-REFINEMENT.md) until it moves to DESIGN.md.
+- Product name: read it from `BRAND` in `lib/brand.ts`, never type it into a page. The logo is `lib/logo.ts`.
 - Accessibility: ARIA on custom components; keyboard and focus management for dialogs/menus; maintain color contrast.
 - Assets: prefer SVG icons; lazy-load heavy views (e.g. the PDF viewer) with dynamic imports.
 

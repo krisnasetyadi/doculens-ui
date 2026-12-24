@@ -1,0 +1,234 @@
+/* The tilted page with one passage lifted off it. Everything is sized in em from one font size, which follows the
+   width of the picture, so the whole drawing scales as one piece. */
+
+.deck {
+  --width: min(44vw, 72svh, 660px);
+  position: relative;
+  width: var(--width);
+  aspect-ratio: 1.12;
+  font-size: calc(var(--width) / 43);
+  isolation: isolate;
+}
+
+.stack {
+  position: absolute;
+  inset: 3% 13% 8% 20%;
+  transform-style: preserve-3d;
+  transform: perspective(70em) rotateY(calc(-14deg + var(--tilt, 0deg))) rotateX(calc(7deg + var(--lean, 0deg))) rotateZ(7deg);
+  transition: transform 300ms ease-out;
+}
+
+/* The two sheets behind the page: one element and its ::before. */
+.behind,
+.behind::before {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #fff9;
+  border-radius: 0.68em;
+  background: linear-gradient(158deg, #ffffff7a, #bae3fe66 36%, #faeddb5e 91%);
+  box-shadow: 0 22px 80px #19324d47;
+}
+.behind {
+  transform: translate3d(7%, -1%, -1.9em) rotateZ(9deg);
+}
+.behind::before {
+  content: "";
+  transform: translate3d(5%, 0.3%, -2.4em) rotateZ(6deg);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 8% 8.8%;
+  border-radius: 0.68em;
+  border: 1px solid #fff;
+  background: linear-gradient(116deg, #fffefd 14%, #f9fbff 53%, #e9f1ff 83%, #fff1e3);
+  box-shadow: 0 2px 1px #bccee7, 0 8px 25px #03183921, 0 35px 75px #051a364d;
+  color: #122950;
+}
+/* The lower half falls into shade, so the passage and the answer in front stand out. */
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #e5ecf29e, transparent 48%);
+}
+
+.pageHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.83em;
+  font-weight: 670;
+  letter-spacing: -0.024em;
+  color: #375985;
+}
+.pageHead > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.58em;
+}
+.pageHead svg {
+  width: 1.8em;
+  height: 1.8em;
+  color: #2b62d9;
+}
+.kind {
+  font-size: 0.87em;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #607089;
+}
+
+.title {
+  margin: 1.1em 0 0.58em;
+  font-size: 1.75em;
+  font-weight: 620;
+  line-height: 1.12;
+  letter-spacing: -0.055em;
+}
+.rule {
+  height: 1px;
+  background: #99aaba;
+}
+.heading {
+  margin: 1.33em 0 0.7em;
+  font-size: 1.34em;
+  font-weight: 720;
+  letter-spacing: -0.043em;
+}
+.text {
+  font-size: 0.95em;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+  color: #465d70;
+}
+.after {
+  position: absolute;
+  inset: 70% 8.8% auto;
+}
+.lines {
+  position: absolute;
+  inset: 82% 9% auto;
+  width: 80%;
+  height: 24%;
+  background: repeating-linear-gradient(#9fb3cb80 0, #9fb3cb80 0.22em, transparent 0.22em, transparent 0.99em);
+  mask-image: linear-gradient(180deg, #000, transparent);
+}
+.number {
+  position: absolute;
+  right: 9%;
+  bottom: 6%;
+  font-size: 0.87em;
+}
+
+/* The passage lifted off the page. */
+.passage {
+  position: absolute;
+  top: 47%;
+  left: 10%;
+  display: flex;
+  width: 86%;
+  height: 13.6%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.45em;
+  border-radius: 0.8em;
+  background: linear-gradient(116deg, #d5ebffbc, #ffffffea 28%, #fffcf6f0 78%, #ffe9cbbf);
+  box-shadow:
+    inset 0 1px 2px #fff,
+    inset 0 0 0 1px #ffffffbf,
+    0 2px 0 #ffffff7e,
+    inset 2px -3px 5px #658ab848,
+    0 0.85em 2.5em #0013373d,
+    0 4px 7px #13355e21;
+  backdrop-filter: blur(18px) saturate(1.25);
+  color: #0d264f;
+  transform: perspective(70em) translate3d(var(--pan, 0), 0, 0) rotateY(-9deg) rotateZ(3deg);
+  transition: transform 300ms ease-out;
+}
+.passageText {
+  font-size: 1.38em;
+  font-weight: 570;
+  letter-spacing: -0.038em;
+  white-space: nowrap;
+}
+.passage mark {
+  padding: 0 0.14em;
+  border-radius: 0.12em;
+  background: linear-gradient(var(--highlight), var(--highlight)) no-repeat 0 60% / 100% 92%;
+  color: var(--highlight-foreground);
+}
+.location {
+  padding: 0.52em 0.69em;
+  border-radius: 0.45em;
+  background: #d9e8ff;
+  font-weight: 650;
+  line-height: 1;
+  color: #1b51bf;
+}
+
+.answer {
+  position: absolute;
+  bottom: 4%;
+  left: 1%;
+  display: grid;
+  gap: 0.53em;
+  padding: 1.23em 1.58em 1.28em;
+  border: 1px solid #ffffff66;
+  border-radius: 1.16em;
+  background: linear-gradient(110deg, #0e2f61, #102449);
+  box-shadow: 0 2em 5em -0.5em #031b4954;
+  font-size: 1.035em;
+  color: #fff;
+}
+.answer > span:first-child {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #e3eeff;
+}
+.answerText {
+  display: flex;
+  align-items: center;
+  gap: 0.62em;
+  font-size: 1.28em;
+  font-weight: 560;
+  letter-spacing: -0.037em;
+}
+.answerText svg {
+  width: 1.2em;
+  height: 1.2em;
+  color: #99c5ff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .passage mark {
+    animation: mark 720ms 900ms var(--ease-settle) backwards;
+  }
+}
+@keyframes mark {
+  from {
+    background-size: 0 92%;
+  }
+}
+
+@media (max-width: 899px) {
+  .deck {
+    --width: 450px;
+  }
+}
+@media (max-width: 767px) {
+  .deck {
+    --width: min(82vw, 350px);
+  }
+  .answer {
+    bottom: 2%;
+    font-size: 1.27em;
+  }
+  .passage {
+    left: 4%;
+    width: 96%;
+  }
+}

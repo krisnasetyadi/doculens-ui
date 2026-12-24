@@ -1,0 +1,193 @@
+.track {
+  scroll-margin-top: 0;
+}
+.stage {
+  display: grid;
+  align-items: center;
+  gap: 5%;
+  padding-block: 94px 36px;
+}
+@media (min-width: 768px) {
+  .stage {
+    grid-template-columns: 1fr min(53%, 74svh, 740px);
+  }
+}
+@media (max-width: 767px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: 28px;
+  }
+}
+
+/* Pinned only where the whole stage fits the window. Without it the button plays the scene. */
+@media (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .stage {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+  }
+  .track::after {
+    content: "";
+    display: block;
+    height: 92svh;
+  }
+}
+@media (max-width: 767px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .track::after {
+    height: 82svh;
+  }
+}
+
+.title {
+  font-size: clamp(40px, 3.8vw, 66px);
+  font-weight: 500;
+}
+:global(.dark) .title {
+  font-weight: 480;
+}
+@media (max-width: 1100px) {
+  .title {
+    font-size: clamp(32px, 4.2vw, 73px);
+  }
+}
+@media (max-width: 767px) {
+  .title {
+    font-size: clamp(30px, min(9.1vw, 5.15svh), 46px);
+  }
+}
+/* The second line lights up from the left while the sources merge (--fusion runs from 0 to 1). */
+.blend {
+  --front: calc(10% + 104% * var(--fusion, 0));
+  background: linear-gradient(
+    106deg,
+    #1348ad 0%,
+    #215edd calc(var(--front) - 17%),
+    #4889ef calc(var(--front) - 5%),
+    #23416f calc(var(--front) + 11%),
+    #344966
+  );
+  background-clip: text;
+  color: transparent;
+}
+:global(.dark) .blend {
+  background-image: linear-gradient(
+    106deg,
+    #7fa6ff 0%,
+    #9dbbff calc(var(--front) - 17%),
+    #e3ecff calc(var(--front) - 5%),
+    #8ea6cc calc(var(--front) + 11%),
+    #a9b4c4
+  );
+}
+@media (forced-colors: active) {
+  .blend {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+/* Everything in the picture is measured in cqw, a share of its own width. */
+.scene {
+  --merge: 0;
+  --result: 0;
+  --swell: 0;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: clip;
+  border-radius: 6%;
+  background: linear-gradient(167deg, #051f49 6%, #154c9e 62%, #568ce0);
+}
+/* The horizon: a soft arc of light along the bottom. */
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: -4% -10% -36%;
+  z-index: -1;
+  filter: blur(0.46cqw);
+  background:
+    radial-gradient(ellipse 46% 21% at 50% 68%, #dfedffad, #88ccff7a 22%, transparent 79%),
+    radial-gradient(ellipse 102% 57% at 55% 120%, #1b4c99 51%, #71b5fb 78%, #ffdbb6 98%, #fff3e7 99.3%, #ffd7a570 101%, transparent 117%);
+  mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent);
+}
+@media (max-width: 767px) {
+  .scene {
+    width: min(calc(100vw - 32px), max(286px, 49svh), 450px);
+  }
+}
+
+.halo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, #d3faffaa, #64c4ff7a 25%, #4f97fa36 51%, transparent 85%);
+  opacity: calc(0.54 + 0.46 * var(--merge));
+  transform: translateY(calc(-9% * var(--result))) scale(calc(0.63 + 0.47 * var(--merge)));
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  opacity: calc(0.97 * (1 - var(--merge)));
+}
+
+.tile {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 14.5cqw;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 4.7cqw;
+  background: #fff;
+  box-shadow: 0 1.8cqw 4.8cqw -1cqw #0f3c8733, 0 0.45cqw 1.1cqw #0a356718;
+}
+:global(.dark) .tile {
+  background: #eef2f8;
+}
+.tile svg {
+  width: 7.1cqw;
+  height: 7.1cqw;
+  stroke-width: 1.95;
+}
+
+.lens {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 23cqw;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 32%;
+  background: linear-gradient(150deg, #fff 14%, #e7f2ff 62%, #a3ceff);
+  box-shadow: inset 0 -0.65cqw 1cqw #4892ee52, 0 0 0 0.32cqw #ffffffda, 0 0 0 1.4cqw #eaf7ff45, 0 2.8cqw 6cqw #05194863;
+  color: #1856bf;
+  transform: translate(-50%, -50%) translateY(calc(-9cqw * var(--result))) scale(calc(0.57 + 0.43 * var(--merge) + 0.06 * var(--swell)));
+}
+.lens svg {
+  width: 56%;
+  height: 56%;
+}
+
+.result {
+  position: absolute;
+  top: 59%;
+  width: 100%;
+  font: 530 6.7cqw/1.2 var(--font-manrope);
+  letter-spacing: -0.036em;
+  text-align: center;
+  color: #fff;
+  opacity: var(--result);
+  transform: translateY(calc((1 - var(--result)) * 3cqw));
+}

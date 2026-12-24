@@ -2,20 +2,15 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Check, LockKeyhole } from "lucide-react";
 import { paymentsApi } from "@/services/payments/handler/payments.api";
 import { useToast, errorToast } from "@/hooks/use-toast";
-import { Button } from "@/components/ui/button";
+import { ShellCard } from "@/components/brand-shell";
+import { PillButton } from "@/components/pill-button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { getPlan } from "@/lib/pricing-plans";
-import { Panel } from "@/components/panel";
+import { BackToPricing } from "./_components/back-to-pricing";
+import { TestModeLabel } from "./_components/test-mode-label";
 
 export default function PaymentPage() {
   return (
@@ -73,87 +68,78 @@ type Plan = NonNullable<ReturnType<typeof getPlan>>;
  */
 function PaymentCard({ plan, loading, onPay }: { plan: Plan | null; loading: boolean; onPay: () => void }) {
   return (
-    <Card
+    <ShellCard
       role={plan ? undefined : "status"}
       aria-busy={!plan}
+      className="pb-4 sm:pb-5"
     >
       {!plan && <span className="sr-only">Loading plan…</span>}
-      <CardHeader>
-        <div className="inline-flex items-center gap-2 bg-card border border-border text-primary text-[11px] font-bold px-3 py-1 rounded-full mb-3 font-manrope tracking-widest uppercase w-fit">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse inline-block" />
-          Test Mode — no real charge
-        </div>
-        <CardTitle className="text-2xl">
-          Complete your subscription
-        </CardTitle>
-        <CardDescription>
-          {plan ? (
-            <>You&apos;re subscribing to the {plan.name} plan.</>
-          ) : (
-            <span className="flex h-5 items-center">
-              <Skeleton className="h-3.5 w-3/5" />
-            </span>
-          )}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Panel padding="md" className="flex items-center justify-between">
-          {plan ? (
-            <>
-              <div>
-                <p className="font-manrope font-bold text-foreground">{plan.name}</p>
-                <p className="text-sm text-muted-foreground font-inter">{plan.tagline}</p>
-              </div>
-              <div className="text-right">
-                <p className="font-manrope text-xl font-extrabold text-foreground">{plan.price}</p>
-                <p className="text-xs text-muted-foreground font-inter">{plan.period}</p>
-              </div>
-            </>
-          ) : (
-            <>
-              <div aria-hidden="true">
-                <div className="flex h-6 items-center"><Skeleton className="h-3.5 w-24" /></div>
-                <div className="flex h-5 items-center"><Skeleton className="h-[9px] w-40" /></div>
-              </div>
-              <div aria-hidden="true" className="flex flex-col items-end">
-                <div className="flex h-7 items-center"><Skeleton className="h-4 w-16" /></div>
-                <div className="flex h-4 items-center"><Skeleton className="h-[7px] w-12" /></div>
-              </div>
-            </>
-          )}
-        </Panel>
-        <ul className="space-y-2">
-          {plan
-            ? plan.features.slice(0, 3).map((f) => (
-                <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground font-inter">
-                  <span className="material-symbols-outlined text-primary text-[16px] mt-0.5">check</span>
-                  <span>{f}</span>
-                </li>
-              ))
-            : ["w-4/5", "w-3/5", "w-[70%]"].map((width) => (
-                <li key={width} aria-hidden="true" className="flex items-start gap-2">
-                  <Skeleton className="mt-0.5 size-4 shrink-0 rounded-full" />
-                  <span className="flex h-5 flex-1 items-center"><Skeleton className={`h-[9px] ${width}`} /></span>
-                </li>
-              ))}
-        </ul>
-      </CardContent>
-      <CardFooter className="flex flex-col gap-3">
-        <Button
-          onClick={onPay}
-          loading={loading}
-          loadingText="Redirecting to Stripe…"
-          disabled={!plan}
-          className="w-full transition-colors"
-        >
-          Pay with Stripe (Test Mode)
-        </Button>
-        <p className="text-sm text-muted-foreground text-center font-inter">
-          <a href="/pricing" className="text-primary font-semibold underline-offset-4 hover:underline">
-            Back to pricing
-          </a>
-        </p>
-      </CardFooter>
-    </Card>
+      <TestModeLabel />
+      <h1 className="type-card-title mt-3.5 text-balance">Complete your subscription</h1>
+      <div className="type-body-md mt-2 text-muted-foreground">
+        {plan ? (
+          <>You&apos;re subscribing to the {plan.name} plan.</>
+        ) : (
+          <span className="flex h-[21px] items-center">
+            <Skeleton className="h-3.5 w-3/5" />
+          </span>
+        )}
+      </div>
+
+      <div className="on-ink mt-6 rounded-2xl bg-ink px-4 py-4.5 dark:ring-1 dark:ring-white/8 dark:ring-inset sm:px-6 sm:py-5.5 short:mt-4.5">
+        {plan ? (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 font-manrope">
+              <p className="type-title-lg">{plan.name}</p>
+              <p className="text-[22px] leading-tight font-[650] tracking-[-0.045em] whitespace-nowrap">
+                {plan.price} <span className="text-[13px] font-medium tracking-[-0.015em]">{plan.period}</span>
+              </p>
+            </div>
+            <p className="type-body-md mt-1.5">{plan.tagline}</p>
+          </>
+        ) : (
+          <div aria-hidden="true">
+            <div className="flex h-7 items-center justify-between">
+              <Skeleton className="h-3.5 w-24 bg-current/15" />
+              <Skeleton className="h-4 w-28 bg-current/15" />
+            </div>
+            <div className="mt-1.5 flex h-[21px] items-center">
+              <Skeleton className="h-[9px] w-56 max-w-full bg-current/15" />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <ul className="type-body-md my-6 grid gap-2.5 short:my-4.5">
+        {plan
+          ? plan.features.slice(0, 3).map((f) => (
+              <li key={f} className="flex items-start gap-3">
+                <Check aria-hidden="true" className="mt-[3px] size-4.25 shrink-0 stroke-[2.4] text-link" />
+                {f}
+              </li>
+            ))
+          : ["w-4/5", "w-3/5", "w-[70%]"].map((width) => (
+              <li key={width} aria-hidden="true" className="flex items-start gap-3">
+                <Skeleton className="mt-[3px] size-4.25 shrink-0 rounded-full" />
+                <span className="flex h-[21px] flex-1 items-center">
+                  <Skeleton className={`h-[9px] ${width}`} />
+                </span>
+              </li>
+            ))}
+      </ul>
+
+      <PillButton
+        size="xl"
+        onClick={onPay}
+        loading={loading}
+        loadingText="Redirecting to Stripe…"
+        disabled={!plan}
+        icon={<LockKeyhole className="size-4.5" />}
+        className="w-full"
+      >
+        Pay with Stripe (Test Mode)
+      </PillButton>
+      <BackToPricing />
+    </ShellCard>
   );
 }

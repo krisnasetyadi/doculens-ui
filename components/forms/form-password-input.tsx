@@ -7,6 +7,7 @@ import type { Control, FieldPath, FieldValues } from "react-hook-form";
 import { FormField } from "@/components/forms/form-field";
 import { Input } from "@/components/ui/input";
 import { IconButton } from "@/components/icon-button";
+import { cn } from "@/lib/utils";
 
 interface FormPasswordInputProps<
   TFieldValues extends FieldValues,
@@ -16,6 +17,9 @@ interface FormPasswordInputProps<
   name: TName;
   label?: string;
   description?: string;
+  size?: "default" | "lg";
+  /** What the eye button names, so two password fields in one form can be told apart. */
+  toggleSubject?: string;
   className?: string;
 }
 
@@ -23,8 +27,18 @@ interface FormPasswordInputProps<
 function FormPasswordInput<
   TFieldValues extends FieldValues,
   TName extends FieldPath<TFieldValues>,
->({ control, name, label, description, className, ...inputProps }: FormPasswordInputProps<TFieldValues, TName>) {
+>({
+  control,
+  name,
+  label,
+  description,
+  size,
+  toggleSubject = "password",
+  className,
+  ...inputProps
+}: FormPasswordInputProps<TFieldValues, TName>) {
   const [showPassword, setShowPassword] = useState(false);
+  const iconClass = size === "lg" ? "size-4.5 stroke-[1.65]" : "size-4";
 
   return (
     <FormField
@@ -32,24 +46,29 @@ function FormPasswordInput<
       name={name}
       label={label}
       description={description}
+      size={size}
       className={className}
       render={(field) => (
         <div className="relative">
           <Input
             type={showPassword ? "text" : "password"}
-            className="pr-10"
+            size={size}
+            className={size === "lg" ? "pr-12" : "pr-10"}
             {...inputProps}
             {...field}
           />
           <IconButton
-            size="sm"
+            size={size === "lg" ? "md" : "sm"}
             type="button"
-            label={showPassword ? "Hide password" : "Show password"}
+            label={`${showPassword ? "Hide" : "Show"} ${toggleSubject}`}
             onClick={() => setShowPassword((v) => !v)}
             disabled={inputProps.disabled}
-            className="absolute right-1 top-1/2 -translate-y-1/2"
+            className={cn(
+              "absolute right-1 top-1/2 -translate-y-1/2",
+              size === "lg" && "rounded-full pointer-coarse:size-11",
+            )}
           >
-            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            {showPassword ? <EyeOff className={iconClass} /> : <Eye className={iconClass} />}
           </IconButton>
         </div>
       )}

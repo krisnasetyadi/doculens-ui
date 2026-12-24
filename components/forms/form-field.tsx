@@ -31,6 +31,8 @@ interface FormFieldProps<
   name: TName;
   label?: string;
   description?: string;
+  /** `lg` goes with the large Input: a bigger label and message. */
+  size?: "default" | "lg";
   className?: string;
   render: (field: FormFieldControlProps<TFieldValues, TName>) => ReactNode;
 }
@@ -50,8 +52,9 @@ interface FormFieldProps<
 function FormField<
   TFieldValues extends FieldValues,
   TName extends FieldPath<TFieldValues>,
->({ control, name, label, description, className, render }: FormFieldProps<TFieldValues, TName>) {
+>({ control, name, label, description, size = "default", className, render }: FormFieldProps<TFieldValues, TName>) {
   const id = useId();
+  const hintClass = size === "lg" ? "text-xs" : undefined;
   const hintId = `${id}-hint`;
   const messageId = `${id}-message`;
 
@@ -60,8 +63,12 @@ function FormField<
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <div className={cn("grid gap-2", className)}>
-          {label && <Label htmlFor={id}>{label}</Label>}
+        <div className={cn("grid", size === "lg" ? "gap-1.5" : "gap-2", className)}>
+          {label && (
+            <Label htmlFor={id} className={size === "lg" ? "text-[13px] leading-normal font-bold" : undefined}>
+              {label}
+            </Label>
+          )}
           {render({
             ...field,
             id,
@@ -69,10 +76,12 @@ function FormField<
             "aria-describedby": fieldState.error ? messageId : description ? hintId : undefined,
           })}
           {description && !fieldState.error && (
-            <FieldHint id={hintId}>{description}</FieldHint>
+            <FieldHint id={hintId} className={hintClass}>{description}</FieldHint>
           )}
           {fieldState.error && (
-            <FieldHint id={messageId} tone="error">{fieldState.error.message}</FieldHint>
+            <FieldHint id={messageId} tone="error" className={hintClass}>
+              {fieldState.error.message}
+            </FieldHint>
           )}
         </div>
       )}

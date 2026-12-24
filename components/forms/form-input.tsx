@@ -12,6 +12,7 @@ interface FormInputProps<
   name: TName;
   label?: string;
   description?: string;
+  size?: "default" | "lg";
   className?: string;
 }
 
@@ -19,15 +20,16 @@ interface FormInputProps<
 function FormInput<
   TFieldValues extends FieldValues,
   TName extends FieldPath<TFieldValues>,
->({ control, name, label, description, className, ...inputProps }: FormInputProps<TFieldValues, TName>) {
+>({ control, name, label, description, size, className, ...inputProps }: FormInputProps<TFieldValues, TName>) {
   return (
     <FormField
       control={control}
       name={name}
       label={label}
       description={description}
+      size={size}
       className={className}
-      render={(field) => <Input {...inputProps} {...field} />}
+      render={(field) => <Input size={size} {...inputProps} {...field} />}
     />
   );
 }

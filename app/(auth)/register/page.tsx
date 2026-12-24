@@ -5,17 +5,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { TokenResponse } from "@/services/types";
 import { useAuthStore } from "@/stores/auth-store";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { ShellCard } from "@/components/brand-shell";
+import { PillButton } from "@/components/pill-button";
 import { FormInput } from "@/components/forms/form-input";
 import { FormPasswordInput } from "@/components/forms/form-password-input";
 import { AuthApi } from "@/services/resources/auth-api";
@@ -89,73 +83,74 @@ function RegisterForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl">Create account</CardTitle>
-        <CardDescription>
-          Fill in the details below to get started.
-        </CardDescription>
-      </CardHeader>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <FormFieldset busy={loading} className="block space-y-6">
-          <CardContent className="space-y-4">
-            <FormInput
-              control={form.control}
-              name="name"
-              label="Full name"
-              autoComplete="name"
-              autoFocus
-              disabled={loading}
-            />
-            <FormInput
-              control={form.control}
-              name="email"
-              label="Email"
-              type="email"
-              autoComplete="email"
-              disabled={loading}
-            />
-            <FormPasswordInput
-              control={form.control}
-              name="password"
-              label="Password"
-              description="8–72 characters."
-              autoComplete="new-password"
-              disabled={loading}
-            />
-            <FormPasswordInput
-              control={form.control}
-              name="confirmPassword"
-              label="Confirm password"
-              autoComplete="new-password"
-              disabled={loading}
-            />
-          </CardContent>
-          <CardFooter className="flex flex-col gap-3">
-            <FormRootError form={form} className="w-full" />
-            <Button
-              type="submit"
-              loading={loading}
-              loadingText="Creating account…"
-              className="w-full transition-colors"
-            >
-              Register
-            </Button>
-            <p className="text-sm text-muted-foreground text-center font-inter">
-              Already have an account?{" "}
-              <Link href={loginHref} className="text-primary font-semibold underline-offset-4 hover:underline">
-                Sign in
-              </Link>
-            </p>
-            <p className="text-xs text-muted-foreground/70 text-center font-inter">
-              Just looking?{" "}
-              <Link href="/pricing" className="text-primary font-semibold underline-offset-4 hover:underline">
-                View pricing
-              </Link>
-            </p>
-          </CardFooter>
+    <ShellCard aria-labelledby="auth-title">
+      <h1 id="auth-title" className="type-card-title">
+        Create account
+      </h1>
+      <p className="type-body-md mt-2 text-muted-foreground">Fill in the details below to get started.</p>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="mt-5.5 short:mt-4">
+        <FormFieldset busy={loading} className="grid gap-4 short:gap-2.5">
+          <FormInput
+            control={form.control}
+            name="name"
+            label="Full name"
+            autoComplete="name"
+            autoFocus
+            size="lg"
+            disabled={loading}
+          />
+          <FormInput
+            control={form.control}
+            name="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            size="lg"
+            disabled={loading}
+          />
+          <FormPasswordInput
+            control={form.control}
+            name="password"
+            label="Password"
+            description="8–72 characters."
+            autoComplete="new-password"
+            size="lg"
+            disabled={loading}
+          />
+          <FormPasswordInput
+            control={form.control}
+            name="confirmPassword"
+            label="Confirm password"
+            toggleSubject="confirm password"
+            autoComplete="new-password"
+            size="lg"
+            disabled={loading}
+          />
+          <FormRootError form={form} />
+          <PillButton
+            type="submit"
+            size="lg"
+            loading={loading}
+            loadingText="Creating account…"
+            trailingIcon={<ArrowRight className="size-4.5" />}
+            className="mt-1.5 w-full"
+          >
+            Register
+          </PillButton>
         </FormFieldset>
       </form>
-    </Card>
+      <p className="type-body-md mt-4.5 text-center text-muted-foreground short:mt-3.5">
+        Already have an account?{" "}
+        <Link href={loginHref} className="focus-ring rounded-xs font-bold text-link underline-offset-4 hover:underline">
+          Sign in
+        </Link>
+      </p>
+      <p className="type-body-sm mt-2 text-center text-muted-foreground">
+        Just looking?{" "}
+        <Link href="/pricing" className="focus-ring rounded-xs font-bold text-link underline-offset-4 hover:underline">
+          View pricing
+        </Link>
+      </p>
+    </ShellCard>
   );
 }

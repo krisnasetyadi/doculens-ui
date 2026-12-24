@@ -3,8 +3,14 @@ import { extendTailwindMerge } from 'tailwind-merge'
 
 // font-manrope / font-inter are font-family utilities from @theme; without this twMerge would not
 // know they conflict with each other (or with font-sans), and cn() would keep both.
-const twMerge = extendTailwindMerge({
-  extend: { classGroups: { 'font-family': [{ font: ['manrope', 'inter'] }] } },
+// The same for the type-* steps of the public pages (app/public-theme.css): the last one wins.
+const twMerge = extendTailwindMerge<'type-step'>({
+  extend: {
+    classGroups: {
+      'font-family': [{ font: ['manrope', 'inter'] }],
+      'type-step': [{ type: [() => true] }],
+    },
+  },
 })
 
 export function cn(...inputs: ClassValue[]) {
